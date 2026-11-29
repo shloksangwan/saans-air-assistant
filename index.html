@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Saans: live air quality and a daily plan for your household</title>
+    <meta
+      name="description"
+      content="Live air quality, a four-day forecast and a personal plan for families living with winter smog: safer routines, indoor air fixes and lower-emission choices, with the impact of each."
+    />
+    <meta name="color-scheme" content="light" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  </head>
+  <body data-level="4">
+    <a class="skip-link" href="#plan">Skip to your plan</a>
+
+    <div class="atmosphere">
+      <div class="sky" id="sky" aria-hidden="true">
+        <div class="sky__sun"></div>
+        <canvas class="sky__particles" id="sky-particles"></canvas>
+        <div class="sky__haze"></div>
+      </div>
+
+      <header class="masthead">
+        <p class="brand">
+          <span class="brand__name">saans</span>
+          <span class="brand__hindi" lang="hi">साँस</span>
+        </p>
+        <div class="locate">
+          <div id="search-slot"></div>
+          <button class="button button--quiet locate__me" id="locate-me" type="button">Use my location</button>
+        </div>
+      </header>
+
+      <section class="reading" id="reading" aria-busy="true">
+        <h1 class="reading__title">Air quality</h1>
+      </section>
+    </div>
+
+    <main class="ground">
+      <section class="band band--plan" id="plan" aria-labelledby="plan-title" tabindex="-1">
+        <div class="band__head">
+          <h2 id="plan-title">Today, for your household</h2>
+          <p class="band__lede">
+            Tell Saans who lives with you and how you get around. The plan below changes as you do,
+            and every step shows what it saves.
+          </p>
+        </div>
+        <div class="plan">
+          <aside class="plan__profile" id="household-slot"></aside>
+          <div class="plan__main" id="plan-root"></div>
+        </div>
+      </section>
+
+      <section class="band" id="forecast" aria-labelledby="forecast-title">
+        <div class="band__head">
+          <h2 id="forecast-title">The next four days</h2>
+          <p class="band__lede">When to go out, when to air the house, and when to shut it.</p>
+        </div>
+        <div id="forecast-root"></div>
+      </section>
+
+      <section class="band" id="air" aria-labelledby="air-title">
+        <div class="band__head">
+          <h2 id="air-title">What is in the air</h2>
+          <p class="band__lede">The pollutants behind the number, and what the number means.</p>
+        </div>
+        <div class="air">
+          <div class="air__details" id="air-root"></div>
+          <div class="air__map" id="map-root"></div>
+        </div>
+      </section>
+
+      <section class="band band--compare" id="compare" aria-labelledby="compare-title">
+        <div class="band__head">
+          <h2 id="compare-title">Breathe the difference</h2>
+          <p class="band__lede">
+            Put your city beside another and see what one day, and one breath, carries into a
+            child’s lungs.
+          </p>
+        </div>
+        <div id="compare-root"></div>
+      </section>
+
+      <div class="band band--split">
+        <section id="ask" aria-labelledby="ask-title">
+          <h2 id="ask-title">Ask Saans</h2>
+          <p class="band__lede">Questions about your day, your home or your health, answered from today’s data.</p>
+          <div id="ask-root"></div>
+        </section>
+        <section id="share" aria-labelledby="share-title">
+          <h2 id="share-title">Tell your neighbours</h2>
+          <p class="band__lede">
+            Smog is shared. Send today’s advice to your housing society, school or family group.
+          </p>
+          <div id="advisory-root"></div>
+        </section>
+      </div>
+    </main>
+
+    <footer class="footer">
+      <div class="footer__inner">
+        <p>
+          Air-quality and weather data:
+          <a href="https://open-meteo.com/">Open-Meteo</a>, from the Copernicus Atmosphere Monitoring
+          Service (CAMS) models at about 10–40 km resolution. Readings are model estimates, not a
+          street-level sensor.
+        </p>
+        <p>
+          Indices follow the US EPA (2024) and India’s CPCB breakpoints. Health guidance draws on the
+          EPA, CPCB and WHO 2021 guidelines; cigarette equivalents use Berkeley Earth’s rule of 22
+          µg/m³ of PM2.5 for a day per cigarette. Impact figures are estimates; the method and every
+          assumption are listed in the project README.
+        </p>
+        <p>Saans gives general guidance, not medical advice. If you have symptoms, see a doctor.</p>
+        <p>
+          <a href="https://github.com/shloksangwan/saans-air-assistant">Source code</a>. Map ©
+          OpenStreetMap contributors.
+        </p>
+      </div>
+    </footer>
+
+    <p class="visually-hidden" id="announcer" aria-live="polite"></p>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

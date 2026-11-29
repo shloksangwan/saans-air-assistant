@@ -1,0 +1,59 @@
+/*
+ * Design tokens. Atmosphere colours are registered custom properties so the browser
+ * can animate them: when the air changes, the whole page eases into the new light.
+ * Defaults are the "hazy" palette, shown until the first reading arrives.
+ */
+
+@property --sky-top { syntax: '<color>'; inherits: true; initial-value: #c3bc9c; }
+@property --sky-horizon { syntax: '<color>'; inherits: true; initial-value: #eadcb6; }
+@property --sky-ink { syntax: '<color>'; inherits: true; initial-value: #272116; }
+@property --ground { syntax: '<color>'; inherits: true; initial-value: #f3efe3; }
+@property --raised { syntax: '<color>'; inherits: true; initial-value: #fbf8ef; }
+@property --ink { syntax: '<color>'; inherits: true; initial-value: #272116; }
+@property --ink-muted { syntax: '<color>'; inherits: true; initial-value: #574e3c; }
+@property --accent { syntax: '<color>'; inherits: true; initial-value: #7a4c0c; }
+@property --on-accent { syntax: '<color>'; inherits: true; initial-value: #ffffff; }
+@property --sun { syntax: '<color>'; inherits: true; initial-value: #ffe3a1; }
+@property --skyline-far { syntax: '<color>'; inherits: true; initial-value: #cdbf98; }
+@property --skyline-mid { syntax: '<color>'; inherits: true; initial-value: #a79870; }
+@property --skyline-near { syntax: '<color>'; inherits: true; initial-value: #6f6448; }
+@property --haze { syntax: '<number>'; inherits: true; initial-value: 0.3; }
+@property --far-visibility { syntax: '<number>'; inherits: true; initial-value: 0.6; }
+@property --mid-visibility { syntax: '<number>'; inherits: true; initial-value: 0.8; }
+@property --near-visibility { syntax: '<number>'; inherits: true; initial-value: 1; }
+@property --sun-glow { syntax: '<number>'; inherits: true; initial-value: 0.6; }
+@property --numeral-weight { syntax: '<number>'; inherits: true; initial-value: 420; }
+@property --numeral-width { syntax: '<percentage>'; inherits: true; initial-value: 92%; }
+
+:root {
+  --font: 'Bricolage Grotesque Variable', 'Avenir Next', 'Segoe UI', system-ui, sans-serif;
+
+  /* Type scale: a perfect fourth (1.333) from 17px body text. */
+  --step--1: 0.8125rem;
+  --step-0: 1.0625rem;
+  --step-1: 1.25rem;
+  --step-2: clamp(1.4rem, 1.2rem + 0.8vw, 1.75rem);
+  --step-3: clamp(1.9rem, 1.4rem + 2.2vw, 2.75rem);
+  --step-4: clamp(2.2rem, 1.5rem + 3vw, 3.5rem);
+  --numeral: clamp(7rem, 4rem + 17vw, 16rem);
+
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --space-8: clamp(3.5rem, 2rem + 6vw, 6.5rem);
+
+  --gutter: clamp(1.1rem, 0.5rem + 3vw, 3rem);
+  --page: 76rem;
+  --measure: 66ch;
+
+  /* Radii follow hierarchy: panels are soft, controls tighter, pills fully round. */
+  --radius-panel: 20px;
+  --radius-control: 10px;
+  --radius-pill: 999px;
+
+  --atmosphere-ease: 1.8s cubic-bezier(0.22, 0.61, 0.36, 1);
+}

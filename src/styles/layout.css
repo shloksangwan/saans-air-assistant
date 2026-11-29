@@ -1,0 +1,363 @@
+/* ---------- The sky: hero ---------- */
+
+.atmosphere {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  min-height: min(100svh, 940px);
+  color: var(--sky-ink);
+  --skyline-height: clamp(130px, 24vh, 250px);
+}
+
+.atmosphere :focus-visible {
+  outline-color: var(--sky-ink);
+}
+
+.sky {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  background: linear-gradient(to bottom, var(--sky-top) 0%, var(--sky-horizon) 82%);
+}
+
+.sky__sun {
+  position: absolute;
+  top: 16%;
+  right: 13%;
+  width: clamp(80px, 10vw, 150px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--sun);
+  opacity: calc(0.45 + var(--sun-glow) * 0.55);
+  box-shadow: 0 0 calc(var(--sun-glow) * 140px) calc(var(--sun-glow) * 50px)
+    color-mix(in srgb, var(--sun) 65%, transparent);
+}
+
+.sky__particles {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.skyline {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  width: 100%;
+  height: var(--skyline-height);
+}
+
+.skyline__far {
+  fill: var(--skyline-far);
+  opacity: var(--far-visibility);
+}
+
+.skyline__mid {
+  fill: var(--skyline-mid);
+  opacity: var(--mid-visibility);
+}
+
+.skyline__near {
+  fill: var(--skyline-near);
+  opacity: var(--near-visibility);
+}
+
+/* The veil: thickest at street level, where people breathe. */
+.sky__haze {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to top,
+    var(--sky-horizon) 0%,
+    color-mix(in srgb, var(--sky-horizon) 55%, transparent) 45%,
+    transparent 100%
+  );
+  opacity: var(--haze);
+}
+
+.masthead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4) var(--space-6);
+  padding: var(--space-5) var(--gutter) 0;
+  max-width: calc(var(--page) + 2 * var(--gutter));
+  width: 100%;
+  margin-inline: auto;
+}
+
+.brand {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-3);
+  line-height: 1;
+}
+
+.brand__name {
+  font-size: var(--step-2);
+  font-weight: 780;
+  font-stretch: 78%;
+  letter-spacing: -0.02em;
+}
+
+.brand__hindi {
+  font-family: 'Kohinoor Devanagari', 'Noto Sans Devanagari', 'Nirmala UI', sans-serif;
+  font-size: var(--step-0);
+  opacity: 0.8;
+}
+
+.locate {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: var(--space-3);
+}
+
+.locate__me {
+  color: var(--sky-ink);
+}
+
+.reading {
+  align-self: end;
+  width: 100%;
+  max-width: calc(var(--page) + 2 * var(--gutter));
+  margin-inline: auto;
+  padding: var(--space-7) var(--gutter) calc(var(--skyline-height) + var(--space-5));
+  display: grid;
+  gap: var(--space-3);
+}
+
+.reading__place {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-2) var(--space-4);
+}
+
+.reading__title {
+  font-size: var(--step-3);
+  font-weight: 640;
+  font-stretch: 85%;
+}
+
+.reading__where {
+  font-size: var(--step-1);
+  opacity: 0.85;
+}
+
+.reading__aqi {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-2) var(--space-5);
+  margin-top: var(--space-2);
+}
+
+/* The signature: the number itself gets heavier and more compressed as the air does. */
+.numeral {
+  font-size: var(--numeral);
+  line-height: 0.78;
+  font-weight: var(--numeral-weight);
+  font-stretch: var(--numeral-width);
+  letter-spacing: -0.045em;
+  font-variant-numeric: tabular-nums lining-nums;
+  margin-left: -0.04em;
+}
+
+.numeral--waiting {
+  opacity: 0.35;
+}
+
+.reading__category {
+  font-size: var(--step-3);
+  font-weight: 620;
+  font-stretch: 85%;
+  line-height: 1;
+  padding-bottom: 0.4em;
+  max-width: 12ch;
+}
+
+.reading__fact {
+  max-width: 46ch;
+  font-size: var(--step-0);
+}
+
+.reading__fact--lead {
+  font-size: var(--step-2);
+  font-weight: 560;
+  line-height: 1.25;
+  max-width: 30ch;
+  margin-top: var(--space-3);
+}
+
+.reading__verdict {
+  font-size: var(--step-2);
+  max-width: 30ch;
+}
+
+.reading__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3) var(--space-5);
+  margin-top: var(--space-4);
+}
+
+.reading__updated {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-3);
+  font-size: var(--step--1);
+}
+
+.reading__problem {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-4);
+  max-width: 44ch;
+  font-size: var(--step-1);
+}
+
+/* ---------- The ground: where reading happens ---------- */
+
+.ground {
+  background: var(--ground);
+  color: var(--ink);
+}
+
+.band {
+  max-width: calc(var(--page) + 2 * var(--gutter));
+  margin-inline: auto;
+  padding: var(--space-8) var(--gutter) 0;
+}
+
+.band:focus {
+  outline: none;
+}
+
+.band__head {
+  display: grid;
+  gap: var(--space-3);
+  margin-bottom: var(--space-6);
+}
+
+.band__lede {
+  max-width: var(--measure);
+  color: var(--ink-muted);
+  font-size: var(--step-1);
+  line-height: 1.45;
+}
+
+.plan {
+  display: grid;
+  grid-template-columns: minmax(250px, 300px) minmax(0, 1fr);
+  gap: var(--space-7);
+  align-items: start;
+}
+
+.plan__profile {
+  position: sticky;
+  top: var(--space-4);
+  max-height: calc(100vh - 2rem);
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+
+.air {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: var(--space-7);
+  align-items: start;
+}
+
+.air__map {
+  position: sticky;
+  top: var(--space-4);
+}
+
+.band--split {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-7);
+  padding-bottom: var(--space-8);
+}
+
+.band--split h2 {
+  font-size: var(--step-3);
+  margin-bottom: var(--space-3);
+}
+
+.band--split .band__lede {
+  margin-bottom: var(--space-5);
+}
+
+.footer {
+  background: var(--ink);
+  color: var(--ground);
+}
+
+.footer__inner {
+  max-width: calc(var(--page) + 2 * var(--gutter));
+  margin-inline: auto;
+  padding: var(--space-7) var(--gutter);
+  display: grid;
+  gap: var(--space-3);
+  font-size: var(--step--1);
+  max-inline-size: 100%;
+}
+
+.footer__inner p {
+  max-width: 90ch;
+}
+
+.footer a {
+  color: inherit;
+}
+
+@media (max-width: 960px) {
+  .plan,
+  .air,
+  .band--split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .plan__profile,
+  .air__map {
+    position: static;
+    max-height: none;
+  }
+
+  /* On narrow screens the plan comes first; the form follows, one link away. */
+  .plan__profile {
+    order: 2;
+  }
+
+  .briefing__edit {
+    display: inline;
+  }
+}
+
+@media (max-width: 640px) {
+  .atmosphere {
+    --skyline-height: 110px;
+  }
+
+  .masthead {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .locate {
+    align-items: stretch;
+  }
+
+  .sky__sun {
+    top: 22%;
+    right: 8%;
+  }
+}

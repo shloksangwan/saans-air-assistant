@@ -26,11 +26,29 @@ export interface GeminiRequest {
 }
 
 const MODEL_PATTERN = /^[a-z0-9.-]{3,60}$/;
+/** API keys are printable ASCII with no spaces; anything else cannot travel in a header. */
+const API_KEY_PATTERN = /^[\x21-\x7e]{8,200}$/;
+
+/**
+ * Names the kind of network failure without its message, which can echo header
+ * values (and so the key) back.
+ */
+function describeFailure(error: unknown): string {
+  if (!(error instanceof Error)) return 'unknown error';
+  const cause = (error as Error & { cause?: { code?: unknown } }).cause;
+  const code = typeof cause?.code === 'string' ? `, ${cause.code}` : '';
+  return `${error.name}${code}`;
+}
 
 /** Returns the parsed JSON object the model produced. */
 export async function generateJson(request: GeminiRequest): Promise<unknown> {
   const { apiKey, model, systemInstruction, prompt, responseSchema, timeoutMs } = request;
   if (!MODEL_PATTERN.test(model)) throw new GeminiError('Invalid model name.');
+  if (!API_KEY_PATTERN.test(apiKey)) {
+    throw new GeminiError(
+      'GEMINI_API_KEY has spaces, quotes or other characters a key cannot contain. Paste the key again on its own.',
+    );
+  }
   const fetchImpl = request.fetchImpl ?? fetch;
 
   let response: Response;
@@ -50,8 +68,8 @@ export async function generateJson(request: GeminiRequest): Promise<unknown> {
         },
       }),
     });
-  } catch {
-    throw new GeminiError('Could not reach Gemini.');
+  } catch (error) {
+    throw new GeminiError(`Could not reach Gemini (${describeFailure(error)}).`);
   }
 
   if (!response.ok)

@@ -203,6 +203,29 @@ describe('handleAssistantRequest', () => {
     expect((init.headers as Record<string, string>)['x-goog-api-key']).toBe('test-key');
   });
 
+  it('rejects a malformed key before sending it anywhere', async () => {
+    const fetchImpl = vi.fn();
+    const log = vi.fn();
+    const result = await handleAssistantRequest(
+      briefingRequest,
+      deps({ env: { GEMINI_API_KEY: 'abc def "ghi"' }, fetchImpl, log }),
+    );
+    expect(result.status).toBe(502);
+    expect(fetchImpl).not.toHaveBeenCalled();
+    expect(log.mock.calls[0]?.[0]).toContain('GEMINI_API_KEY');
+  });
+
+  it('logs the kind of network failure without the key', async () => {
+    const log = vi.fn();
+    const fetchImpl = vi.fn(async () => {
+      throw new TypeError('Headers.append: "test-key" is an invalid header value.');
+    });
+    await handleAssistantRequest(briefingRequest, deps({ fetchImpl, log }));
+    const message = String(log.mock.calls[0]?.[0]);
+    expect(message).toContain('TypeError');
+    expect(message).not.toContain('test-key');
+  });
+
   it('maps upstream failures to 502', async () => {
     const result = await handleAssistantRequest(
       briefingRequest,

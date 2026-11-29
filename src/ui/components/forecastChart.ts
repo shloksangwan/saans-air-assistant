@@ -46,7 +46,9 @@ function linePath(points: readonly TimedValue[], s: Scales): string {
 
 function describe(insights: Insights): string {
   const { days, timeZone, cleanest, worst, trend } = insights;
-  const today = days.find((day) => insights.now >= day.dayStart && insights.now < day.dayStart + 24 * HOUR);
+  const today = days.find(
+    (day) => insights.now >= day.dayStart && insights.now < day.dayStart + 24 * HOUR,
+  );
   const parts = [
     `Hourly air-quality index for the past two days and the next four.`,
     today ? `Today ranges from ${Math.round(today.min)} to ${Math.round(today.max)}.` : '',
@@ -77,7 +79,11 @@ function chart(insights: Insights, readout: HTMLElement): SVGSVGElement {
           height: s.y(category.min) - s.y(Math.min(category.max + 1, s.yMax)),
           fill: category.color,
         }),
-        svg('text', { x: W - PAD.right + 8, y: s.y(category.min) - 4, class: 'chart__band-label' }, category.label),
+        svg(
+          'text',
+          { x: W - PAD.right + 8, y: s.y(category.min) - 4, class: 'chart__band-label' },
+          category.label,
+        ),
       ),
     );
 
@@ -85,26 +91,60 @@ function chart(insights: Insights, readout: HTMLElement): SVGSVGElement {
     svg(
       'g',
       { class: 'chart__day' },
-      svg('line', { x1: s.x(day.dayStart), x2: s.x(day.dayStart), y1: PAD.top, y2: H - PAD.bottom }),
-      svg('text', { x: s.x(day.dayStart) + 4, y: H - 12 }, formatDay(day.dayStart + 12 * HOUR, timeZone)),
+      svg('line', {
+        x1: s.x(day.dayStart),
+        x2: s.x(day.dayStart),
+        y1: PAD.top,
+        y2: H - PAD.bottom,
+      }),
+      svg(
+        'text',
+        { x: s.x(day.dayStart) + 4, y: H - 12 },
+        formatDay(day.dayStart + 12 * HOUR, timeZone),
+      ),
     ),
   );
 
   const windows = [
-    insights.cleanest ? { window: insights.cleanest, label: 'Cleanest', className: 'chart__window--clean', labelY: PAD.top + 14 } : null,
-    insights.worst ? { window: insights.worst, label: 'Worst', className: 'chart__window--worst', labelY: H - PAD.bottom - 8 } : null,
+    insights.cleanest
+      ? {
+          window: insights.cleanest,
+          label: 'Cleanest',
+          className: 'chart__window--clean',
+          labelY: PAD.top + 14,
+        }
+      : null,
+    insights.worst
+      ? {
+          window: insights.worst,
+          label: 'Worst',
+          className: 'chart__window--worst',
+          labelY: H - PAD.bottom - 8,
+        }
+      : null,
   ]
     .filter((item) => item !== null)
     .map(({ window, label, className, labelY }) =>
       svg(
         'g',
         { class: `chart__window ${className}` },
-        svg('rect', { x: s.x(window.start), width: s.x(window.end) - s.x(window.start), y: PAD.top, height: H - PAD.top - PAD.bottom }),
+        svg('rect', {
+          x: s.x(window.start),
+          width: s.x(window.end) - s.x(window.start),
+          y: PAD.top,
+          height: H - PAD.top - PAD.bottom,
+        }),
         svg('text', { x: s.x(window.start) + 3, y: labelY }, label),
       ),
     );
 
-  const cursor = svg('line', { class: 'chart__cursor', y1: PAD.top, y2: H - PAD.bottom, x1: -10, x2: -10 });
+  const cursor = svg('line', {
+    class: 'chart__cursor',
+    y1: PAD.top,
+    y2: H - PAD.bottom,
+    x1: -10,
+    x2: -10,
+  });
   const dot = svg('circle', { class: 'chart__dot', r: 5, cx: -10, cy: -10 });
 
   const root = svg(
@@ -148,7 +188,8 @@ function chart(insights: Insights, readout: HTMLElement): SVGSVGElement {
     dot.setAttribute('cx', String(x));
     dot.setAttribute('cy', String(s.y(point.value)));
     const label = categoryFor(scale, point.value).label;
-    const tense = point.time > now ? 'forecast' : point.time === now ? 'now' : 'measured by the model';
+    const tense =
+      point.time > now ? 'forecast' : point.time === now ? 'now' : 'measured by the model';
     readout.textContent = `${formatWeekday(point.time, timeZone)} ${formatHour(point.time, timeZone)}: ${Math.round(point.value)}, ${label.toLowerCase()} (${tense})`;
   };
 
@@ -177,8 +218,21 @@ function dayTable(insights: Insights): HTMLElement {
   return el(
     'table',
     { className: 'days' },
-    el('caption', { className: 'visually-hidden', text: 'Daily range of the hourly air-quality index' }),
-    el('thead', {}, el('tr', {}, ...['Day', 'Lowest hourly AQI', 'Highest hourly AQI', 'Mostly'].map((h) => el('th', { text: h, attrs: { scope: 'col' } })))),
+    el('caption', {
+      className: 'visually-hidden',
+      text: 'Daily range of the hourly air-quality index',
+    }),
+    el(
+      'thead',
+      {},
+      el(
+        'tr',
+        {},
+        ...['Day', 'Lowest hourly AQI', 'Highest hourly AQI', 'Mostly'].map((h) =>
+          el('th', { text: h, attrs: { scope: 'col' } }),
+        ),
+      ),
+    ),
     el(
       'tbody',
       {},
@@ -186,7 +240,10 @@ function dayTable(insights: Insights): HTMLElement {
         el(
           'tr',
           {},
-          el('th', { text: i === 0 ? 'Today' : formatDay(day.dayStart + 12 * HOUR, timeZone), attrs: { scope: 'row' } }),
+          el('th', {
+            text: i === 0 ? 'Today' : formatDay(day.dayStart + 12 * HOUR, timeZone),
+            attrs: { scope: 'row' },
+          }),
           el('td', { text: String(Math.round(day.min)) }),
           el('td', { text: String(Math.round(day.max)) }),
           el('td', { text: categoryFor(scale, day.mean).label }),
@@ -198,15 +255,25 @@ function dayTable(insights: Insights): HTMLElement {
 
 export function renderForecast(root: HTMLElement, insights: Insights | null): void {
   if (!insights || insights.aqiPoints.every((p) => p.value === null)) {
-    replaceChildren(root, el('p', { className: 'muted', text: 'The forecast appears here once a place is chosen.' }));
+    replaceChildren(
+      root,
+      el('p', { className: 'muted', text: 'The forecast appears here once a place is chosen.' }),
+    );
     return;
   }
-  const readout = el('p', { className: 'chart__readout', attrs: { id: 'forecast-readout', 'aria-live': 'polite' }, text: 'Point at the chart, or focus it and use the arrow keys, to read each hour.' });
+  const readout = el('p', {
+    className: 'chart__readout',
+    attrs: { id: 'forecast-readout', 'aria-live': 'polite' },
+    text: 'Point at the chart, or focus it and use the arrow keys, to read each hour.',
+  });
   replaceChildren(
     root,
     el('div', { className: 'chart__frame' }, chart(insights, readout)),
     readout,
-    el('p', { className: 'chart__note muted', text: 'Each hour uses that hour’s pollutant levels, so you can see the daily cycle. The headline number above uses the official 24-hour average. Solid line: model analysis; dashed: forecast.' }),
+    el('p', {
+      className: 'chart__note muted',
+      text: 'Each hour uses that hour’s pollutant levels, so you can see the daily cycle. The headline number above uses the official 24-hour average. Solid line: model analysis; dashed: forecast.',
+    }),
     dayTable(insights),
   );
 }

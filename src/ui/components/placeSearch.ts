@@ -40,8 +40,14 @@ export function createPlaceSearch(options: PlaceSearchOptions): HTMLElement {
       enterkeyhint: 'search',
     },
   });
-  const list = el('ul', { className: 'search__results', attrs: { id: listId, role: 'listbox', hidden: true } });
-  const status = el('p', { className: 'visually-hidden', attrs: { id: statusId, 'aria-live': 'polite' } });
+  const list = el('ul', {
+    className: 'search__results',
+    attrs: { id: listId, role: 'listbox', hidden: true },
+  });
+  const status = el('p', {
+    className: 'visually-hidden',
+    attrs: { id: statusId, 'aria-live': 'polite' },
+  });
 
   function close(): void {
     list.hidden = true;
@@ -52,7 +58,9 @@ export function createPlaceSearch(options: PlaceSearchOptions): HTMLElement {
 
   function highlight(index: number): void {
     active = index;
-    [...list.children].forEach((option, i) => option.setAttribute('aria-selected', String(i === index)));
+    [...list.children].forEach((option, i) =>
+      option.setAttribute('aria-selected', String(i === index)),
+    );
     if (index >= 0) input.setAttribute('aria-activedescendant', `${listId}-${index}`);
     else input.removeAttribute('aria-activedescendant');
     list.children[index]?.scrollIntoView({ block: 'nearest' });
@@ -84,7 +92,10 @@ export function createPlaceSearch(options: PlaceSearchOptions): HTMLElement {
             },
           },
           el('span', { className: 'search__name', text: place.name }),
-          el('span', { className: 'search__where', text: [place.region, place.country].filter(Boolean).join(', ') }),
+          el('span', {
+            className: 'search__where',
+            text: [place.region, place.country].filter(Boolean).join(', '),
+          }),
         ),
       ),
     );

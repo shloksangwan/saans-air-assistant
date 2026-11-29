@@ -52,7 +52,12 @@ export function createAssistantDeps(env: AssistantEnv): AssistantDeps {
   };
 }
 
-function fail(status: number, error: AssistantErrorCode, message: string, headers: Record<string, string> = {}): AssistantHttpResponse {
+function fail(
+  status: number,
+  error: AssistantErrorCode,
+  message: string,
+  headers: Record<string, string> = {},
+): AssistantHttpResponse {
   return { status, headers, body: { error, message } };
 }
 
@@ -84,7 +89,11 @@ export async function handleAssistantRequest(
 
   const apiKey = deps.env.GEMINI_API_KEY?.trim();
   if (!apiKey) {
-    return fail(503, 'assistant_unavailable', 'The language model is not configured; the app uses its rule engine.');
+    return fail(
+      503,
+      'assistant_unavailable',
+      'The language model is not configured; the app uses its rule engine.',
+    );
   }
 
   const model = deps.env.GEMINI_MODEL?.trim() || DEFAULT_MODEL;
@@ -113,7 +122,8 @@ export async function handleAssistantRequest(
       const answer = parseAnswer(raw);
       if (answer) body = { source: 'gemini', model, mode: 'ask', answer };
     }
-    if (!body) return fail(502, 'upstream_error', 'The language model returned an unusable answer.');
+    if (!body)
+      return fail(502, 'upstream_error', 'The language model returned an unusable answer.');
 
     deps.cache.set(key, body, deps.now());
     return { status: 200, headers: { 'X-Cache': 'MISS' }, body };

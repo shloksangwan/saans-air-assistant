@@ -15,7 +15,10 @@ const SUGGESTIONS = [
 
 /** Free-text questions, answered from today's data by Gemini or the offline rule engine. */
 export function createAskBox(onAsk: (question: string) => Promise<AskResult>): HTMLElement {
-  const log = el('ol', { className: 'ask__log', attrs: { 'aria-live': 'polite', 'aria-relevant': 'additions' } });
+  const log = el('ol', {
+    className: 'ask__log',
+    attrs: { 'aria-live': 'polite', 'aria-relevant': 'additions' },
+  });
   const input = el('input', {
     attrs: {
       id: 'ask-input',
@@ -39,7 +42,15 @@ export function createAskBox(onAsk: (question: string) => Promise<AskResult>): H
     submit.disabled = true;
     const answer = el('p', { className: 'ask__answer', text: 'Thinking…' });
     const source = el('p', { className: 'ask__source' });
-    log.appendChild(el('li', { className: 'ask__turn' }, el('p', { className: 'ask__question', text: question }), answer, source));
+    log.appendChild(
+      el(
+        'li',
+        { className: 'ask__turn' },
+        el('p', { className: 'ask__question', text: question }),
+        answer,
+        source,
+      ),
+    );
     try {
       const result = await onAsk(question);
       answer.textContent = result.text;
@@ -53,8 +64,20 @@ export function createAskBox(onAsk: (question: string) => Promise<AskResult>): H
 
   const form = el(
     'form',
-    { className: 'ask__form', on: { submit: (event) => { event.preventDefault(); void ask(input.value); } } },
-    el('label', { className: 'visually-hidden', text: 'Your question', attrs: { for: 'ask-input' } }),
+    {
+      className: 'ask__form',
+      on: {
+        submit: (event) => {
+          event.preventDefault();
+          void ask(input.value);
+        },
+      },
+    },
+    el('label', {
+      className: 'visually-hidden',
+      text: 'Your question',
+      attrs: { for: 'ask-input' },
+    }),
     input,
     submit,
   );
@@ -65,8 +88,18 @@ export function createAskBox(onAsk: (question: string) => Promise<AskResult>): H
     form,
     el(
       'div',
-      { className: 'ask__suggestions', attrs: { role: 'group', 'aria-label': 'Example questions' } },
-      ...SUGGESTIONS.map((text) => el('button', { className: 'chip chip--button', text, attrs: { type: 'button' }, on: { click: () => void ask(text) } })),
+      {
+        className: 'ask__suggestions',
+        attrs: { role: 'group', 'aria-label': 'Example questions' },
+      },
+      ...SUGGESTIONS.map((text) =>
+        el('button', {
+          className: 'chip chip--button',
+          text,
+          attrs: { type: 'button' },
+          on: { click: () => void ask(text) },
+        }),
+      ),
     ),
     log,
   );

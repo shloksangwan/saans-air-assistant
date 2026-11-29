@@ -35,7 +35,11 @@ describe('findWindow', () => {
 
   it('finds the cleanest block', () => {
     const window = findWindow(data, { ...range, pick: 'cleanest' });
-    expect(window).toEqual({ start: SERIES_START + 2 * HOUR, end: SERIES_START + 4 * HOUR, mean: 11 });
+    expect(window).toEqual({
+      start: SERIES_START + 2 * HOUR,
+      end: SERIES_START + 4 * HOUR,
+      mean: 11,
+    });
   });
 
   it('finds the worst block', () => {
@@ -76,7 +80,10 @@ describe('trendOf', () => {
 
 describe('dailyRanges', () => {
   it('groups hours by local calendar day', () => {
-    const days = dailyRanges(points(Array.from({ length: 48 }, (_, i) => (i < 24 ? 10 : 20))), IST_OFFSET);
+    const days = dailyRanges(
+      points(Array.from({ length: 48 }, (_, i) => (i < 24 ? 10 : 20))),
+      IST_OFFSET,
+    );
     expect(days).toHaveLength(2);
     expect(days[0]).toMatchObject({ dayStart: SERIES_START, min: 10, max: 10 });
     expect(days[1]?.mean).toBe(20);

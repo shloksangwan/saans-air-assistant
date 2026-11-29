@@ -53,7 +53,8 @@ export interface AqiScale {
 const MOLAR_VOLUME_L = 24.45;
 const MOLECULAR_WEIGHT = { no2: 46.01, so2: 64.07, o3: 48.0, co: 28.01 } as const;
 
-const toPpb = (molecularWeight: number) => (ugm3: number) => (ugm3 * MOLAR_VOLUME_L) / molecularWeight;
+const toPpb = (molecularWeight: number) => (ugm3: number) =>
+  (ugm3 * MOLAR_VOLUME_L) / molecularWeight;
 const toPpm = (molecularWeight: number) => (ugm3: number) =>
   (ugm3 / 1000) * (MOLAR_VOLUME_L / molecularWeight);
 const identity = (ugm3: number) => ugm3;
@@ -280,7 +281,8 @@ export function subIndex(rule: PollutantRule, concentrationUgm3: number | null):
   const band = rule.breakpoints.find((bp) => c <= bp.cHigh) ?? last;
   // With truncated tables a value can fall in the gap between two bands (e.g. 9.05 → 9.0).
   const clamped = Math.max(c, band.cLow);
-  const index = ((band.iHigh - band.iLow) / (band.cHigh - band.cLow)) * (clamped - band.cLow) + band.iLow;
+  const index =
+    ((band.iHigh - band.iLow) / (band.cHigh - band.cLow)) * (clamped - band.cLow) + band.iLow;
   return Math.round(index);
 }
 

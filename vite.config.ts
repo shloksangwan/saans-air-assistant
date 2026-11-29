@@ -11,7 +11,10 @@ import { handleNodeRequest } from './server/node/nodeAdapter.js';
  * .env on the server side only.
  */
 function assistantApi(env: Record<string, string>): Plugin {
-  const deps = createAssistantDeps({ GEMINI_API_KEY: env.GEMINI_API_KEY, GEMINI_MODEL: env.GEMINI_MODEL });
+  const deps = createAssistantDeps({
+    GEMINI_API_KEY: env.GEMINI_API_KEY,
+    GEMINI_MODEL: env.GEMINI_MODEL,
+  });
   const middleware: Connect.NextHandleFunction = (request, response) => {
     void handleNodeRequest(request, response, deps);
   };
@@ -22,7 +25,8 @@ function assistantApi(env: Record<string, string>): Plugin {
     },
     configurePreviewServer(server) {
       server.middlewares.use((_request, response, next) => {
-        for (const [name, value] of Object.entries(SECURITY_HEADERS)) response.setHeader(name, value);
+        for (const [name, value] of Object.entries(SECURITY_HEADERS))
+          response.setHeader(name, value);
         next();
       });
       server.middlewares.use('/api/assistant', middleware);

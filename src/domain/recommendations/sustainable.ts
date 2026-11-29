@@ -45,7 +45,8 @@ export const carpoolRule: Rule = (ctx) => {
   return sustainable({
     id: 'swap-carpool',
     title: 'Share the drive with two colleagues or neighbours',
-    detail: 'Three people in one car instead of three cars. Many offices and housing societies run carpool groups.',
+    detail:
+      'Three people in one car instead of three cars. Many offices and housing societies run carpool groups.',
     impact: {
       kind: 'emissions',
       headline: `${formatAmount(savings.co2KgPerYear)} kg CO₂ saved a year`,
@@ -63,7 +64,8 @@ export const idlingRule: Rule = (ctx) => {
   return sustainable({
     id: 'swap-engine-off',
     title: 'Switch the engine off at long red lights',
-    detail: 'At signals longer than 10 seconds, turning the engine off saves fuel and stops exhaust pooling at the junction, where pedestrians and children wait.',
+    detail:
+      'At signals longer than 10 seconds, turning the engine off saves fuel and stops exhaust pooling at the junction, where pedestrians and children wait.',
     impact: {
       kind: 'emissions',
       headline: `${formatAmount(perWeek * WEEKS_PER_YEAR)} kg CO₂ saved a year`,
@@ -79,7 +81,8 @@ export const noBurningRule: Rule = (ctx) => {
   return sustainable({
     id: 'swap-no-burning',
     title: 'Never burn leaves or rubbish: compost it or hand it over',
-    detail: 'Burning happens at street level, right where people breathe. Ask your housing society or market to ban it and set up a compost pit.',
+    detail:
+      'Burning happens at street level, right where people breathe. Ask your housing society or market to ban it and set up a compost pit.',
     impact: {
       kind: 'emissions',
       headline: `${formatAmount(pm25)} g of PM2.5 kept out of your street per pile`,
@@ -94,23 +97,33 @@ export const heatingSwapRule: Rule = (ctx) => {
   return sustainable({
     id: 'swap-heating',
     title: 'Replace the angithi with an electric heater on a thermostat',
-    detail: 'No smoke indoors, no carbon monoxide, and no soot added to the neighbourhood’s air. Warm layers and a draught-stopper under the door mean it runs less.',
-    impact: { kind: 'emissions', headline: 'Ends a smoke source inside and outside', basis: 'Charcoal and coal fires emit PM2.5 and CO directly into the room and the lane.' },
+    detail:
+      'No smoke indoors, no carbon monoxide, and no soot added to the neighbourhood’s air. Warm layers and a draught-stopper under the door mean it runs less.',
+    impact: {
+      kind: 'emissions',
+      headline: 'Ends a smoke source inside and outside',
+      basis: 'Charcoal and coal fires emit PM2.5 and CO directly into the room and the lane.',
+    },
     priority: 70,
   });
 };
 
 export const remoteWorkRule: Rule = (ctx) => {
   const { commute, commuteKm } = ctx.household;
-  if (ctx.level < 4 || commute === 'work_from_home' || commute === 'walk' || commute === 'cycle') return null;
+  if (ctx.level < 4 || commute === 'work_from_home' || commute === 'walk' || commute === 'cycle')
+    return null;
   const perDay = commuteFootprint(commute, commuteKm, 1).co2KgPerWeek;
   return sustainable({
     id: 'swap-remote-day',
     title: 'Ask to work from home on severe-air days',
-    detail: 'City smog action plans, such as Delhi’s GRAP, ask offices to allow remote work at the worst stages. It spares your lungs and the road.',
+    detail:
+      'City smog action plans, such as Delhi’s GRAP, ask offices to allow remote work at the worst stages. It spares your lungs and the road.',
     impact: {
       kind: 'emissions',
-      headline: perDay > 0 ? `${formatAmount(perDay)} kg CO₂ and a whole commute avoided per day` : 'A whole commute’s exposure avoided',
+      headline:
+        perDay > 0
+          ? `${formatAmount(perDay)} kg CO₂ and a whole commute avoided per day`
+          : 'A whole commute’s exposure avoided',
       basis: `Your round trip of ${commuteKm * 2} km ${COMMUTE_PHRASES[commute]} is skipped entirely.`,
     },
     priority: 62,
@@ -122,8 +135,13 @@ export const reportBurningRule: Rule = (ctx) => {
   return sustainable({
     id: 'swap-report',
     title: 'Report garbage burning and dusty construction',
-    detail: 'The CPCB’s Sameer app and city apps such as Green Delhi send complaints straight to the agency that can act.',
-    impact: { kind: 'emissions', headline: 'One report can stop a neighbourhood source', basis: 'Open burning and uncovered construction are among the largest local winter sources.' },
+    detail:
+      'The CPCB’s Sameer app and city apps such as Green Delhi send complaints straight to the agency that can act.',
+    impact: {
+      kind: 'emissions',
+      headline: 'One report can stop a neighbourhood source',
+      basis: 'Open burning and uncovered construction are among the largest local winter sources.',
+    },
     priority: 30,
   });
 };

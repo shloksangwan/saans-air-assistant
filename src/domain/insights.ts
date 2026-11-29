@@ -104,7 +104,7 @@ export function deriveInsights(air: AirData, scaleId: ScaleId): Insights | null 
     trend: trendOf(aqiPoints, now),
     stagnant: weather ? stagnantHours(weather, now, now + 24 * HOUR) : [],
     days: dailyRanges(
-      aqiPoints.filter((p) => p.time >= now - (now + utcOffsetSeconds) % 86_400),
+      aqiPoints.filter((p) => p.time >= now - ((now + utcOffsetSeconds) % 86_400)),
       utcOffsetSeconds,
     ),
     weatherNow,

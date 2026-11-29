@@ -20,7 +20,10 @@ export class Store<T extends object> {
   }
 
   /** Calls `render` now and whenever any value returned by `select` changes. */
-  select<const S extends readonly unknown[]>(select: (state: T) => S, render: (...values: S) => void): () => void {
+  select<const S extends readonly unknown[]>(
+    select: (state: T) => S,
+    render: (...values: S) => void,
+  ): () => void {
     let previous: S | null = null;
     const listener = (state: T) => {
       const next = select(state);

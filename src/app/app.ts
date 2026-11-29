@@ -20,7 +20,11 @@ import { createSkyline } from '../ui/atmosphere/skyline.js';
 import { renderAdvisory } from '../ui/components/advisory.js';
 import { renderAirDetails } from '../ui/components/airDetails.js';
 import { createAskBox } from '../ui/components/askBox.js';
-import { DEFAULT_COMPARE_PLACE, createCompare, type CompareSide } from '../ui/components/compare.js';
+import {
+  DEFAULT_COMPARE_PLACE,
+  createCompare,
+  type CompareSide,
+} from '../ui/components/compare.js';
 import { renderForecast } from '../ui/components/forecastChart.js';
 import { createHouseholdForm } from '../ui/components/householdForm.js';
 import { createMapView } from '../ui/components/mapView.js';
@@ -60,14 +64,24 @@ const DEFAULT_PLACE: Place = {
   source: 'preset',
 };
 
-const emptySlot = (place: Place | null): AirSlot => ({ status: 'idle', place, data: null, error: null });
+const emptySlot = (place: Place | null): AirSlot => ({
+  status: 'idle',
+  place,
+  data: null,
+  error: null,
+});
 
 function sanitizePlace(raw: unknown): Place | null {
   if (typeof raw !== 'object' || raw === null) return null;
-  const { name, latitude, longitude, region, country, countryCode } = raw as Record<string, unknown>;
-  if (typeof name !== 'string' || typeof latitude !== 'number' || typeof longitude !== 'number') return null;
+  const { name, latitude, longitude, region, country, countryCode } = raw as Record<
+    string,
+    unknown
+  >;
+  if (typeof name !== 'string' || typeof latitude !== 'number' || typeof longitude !== 'number')
+    return null;
   if (!isValidCoordinates({ latitude, longitude })) return null;
-  const optional = (value: unknown) => (typeof value === 'string' && value.length <= 80 ? value : undefined);
+  const optional = (value: unknown) =>
+    typeof value === 'string' && value.length <= 80 ? value : undefined;
   return {
     name: name.slice(0, 80),
     latitude,
@@ -137,14 +151,21 @@ export function startApp(): void {
     saveStored('compare', place);
     try {
       const data = await getAirData(place);
-      if (request === otherRequest) store.update({ other: { status: 'ready', place, data, error: null } });
+      if (request === otherRequest)
+        store.update({ other: { status: 'ready', place, data, error: null } });
     } catch (error) {
-      if (request === otherRequest) store.update({ other: { status: 'error', place, data: null, error: errorMessage(error) } });
+      if (request === otherRequest)
+        store.update({ other: { status: 'error', place, data: null, error: errorMessage(error) } });
     }
   }
 
   function pickCoordinates(coordinates: Coordinates, source: Place['source']): void {
-    void loadHome({ name: source === 'geolocation' ? 'Your location' : coordinateLabel(coordinates), region: source === 'geolocation' ? coordinateLabel(coordinates) : 'Pinned on the map', ...coordinates, source });
+    void loadHome({
+      name: source === 'geolocation' ? 'Your location' : coordinateLabel(coordinates),
+      region: source === 'geolocation' ? coordinateLabel(coordinates) : 'Pinned on the map',
+      ...coordinates,
+      source,
+    });
   }
 
   // ---- Derived state: insights → plan → briefing ---------------------------
@@ -153,7 +174,13 @@ export function startApp(): void {
     (data, scale) => {
       const insights = data ? deriveInsights(data, scale) : null;
       if (data && !insights) {
-        store.update((s) => ({ home: { ...s.home, status: 'error', error: 'There is not enough recent data for this spot. Try a nearby city.' } }));
+        store.update((s) => ({
+          home: {
+            ...s.home,
+            status: 'error',
+            error: 'There is not enough recent data for this spot. Try a nearby city.',
+          },
+        }));
       }
       store.update({ insights });
     },
@@ -166,7 +193,13 @@ export function startApp(): void {
     (s) => [s.insights, s.household] as const,
     (insights, household) => {
       const place = store.get().home.place;
-      const plan = insights && place ? buildPlan(insights, household, { name: place.name, ...(place.countryCode ? { countryCode: place.countryCode } : {}) }) : null;
+      const plan =
+        insights && place
+          ? buildPlan(insights, household, {
+              name: place.name,
+              ...(place.countryCode ? { countryCode: place.countryCode } : {}),
+            })
+          : null;
       store.update({ plan, briefing: null, briefingStatus: plan ? 'loading' : 'idle' });
       scheduleBriefing();
     },
@@ -204,15 +237,25 @@ export function startApp(): void {
     }
     const context = toAssistantContext(insights, plan, household, shortPlaceName(home.place));
     const remote = await askAssistant(context, question);
-    if (remote) return { text: remote.answer, source: `Answered by Gemini (${remote.model}) from today’s data.` };
-    return { text: answerLocally(question, insights, plan, household).text, source: 'Answered by Saans’s rule engine from today’s data.' };
+    if (remote)
+      return {
+        text: remote.answer,
+        source: `Answered by Gemini (${remote.model}) from today’s data.`,
+      };
+    return {
+      text: answerLocally(question, insights, plan, household).text,
+      source: 'Answered by Saans’s rule engine from today’s data.',
+    };
   }
 
   // ---- Views ---------------------------------------------------------------
   const body = document.body;
   const sky = byId('sky');
   sky.appendChild(createSkyline());
-  const particles = new ParticleField(byId<HTMLCanvasElement>('sky-particles'), prefersReducedMotion);
+  const particles = new ParticleField(
+    byId<HTMLCanvasElement>('sky-particles'),
+    prefersReducedMotion,
+  );
 
   const homeSearch = createPlaceSearch({
     id: 'place-search',
@@ -229,7 +272,13 @@ export function startApp(): void {
     try {
       pickCoordinates(await currentPosition(), 'geolocation');
     } catch (error) {
-      store.update((s) => ({ home: { ...s.home, status: s.home.data ? s.home.status : 'error', error: errorMessage(error) } }));
+      store.update((s) => ({
+        home: {
+          ...s.home,
+          status: s.home.data ? s.home.status : 'error',
+          error: errorMessage(error),
+        },
+      }));
       announce(errorMessage(error));
     } finally {
       locate.disabled = false;
@@ -252,13 +301,30 @@ export function startApp(): void {
   store.select(
     (s) => [s.home, s.insights, s.scale] as const,
     (home, insights, scale) => {
-      renderReading(readingRoot, { status: home.status, place: home.place, insights, scale, error: home.error, fetchedAt: home.data?.fetchedAt ?? null }, readingCallbacks);
+      renderReading(
+        readingRoot,
+        {
+          status: home.status,
+          place: home.place,
+          insights,
+          scale,
+          error: home.error,
+          fetchedAt: home.data?.fetchedAt ?? null,
+        },
+        readingCallbacks,
+      );
       if (insights) {
         const state = atmosphereFor(insights.reading.category.level, insights.severity);
         applyAtmosphere(body, state);
-        particles.update({ density: state.particleDensity, speed: state.particleSpeed, color: state.palette.particle });
+        particles.update({
+          density: state.particleDensity,
+          speed: state.particleSpeed,
+          color: state.palette.particle,
+        });
         document.title = `${insights.reading.aqi} ${insights.reading.category.label} in ${home.place?.name ?? 'your city'} · Saans`;
-        announce(`Air quality in ${home.place ? describePlace(home.place) : 'your city'}: ${insights.reading.aqi}, ${insights.reading.category.label}.`);
+        announce(
+          `Air quality in ${home.place ? describePlace(home.place) : 'your city'}: ${insights.reading.aqi}, ${insights.reading.category.label}.`,
+        );
       }
     },
   );
@@ -266,8 +332,23 @@ export function startApp(): void {
   // Keep "fetched n min ago" honest without refetching.
   setInterval(() => {
     const { home, insights, scale } = store.get();
-    if (home.status === 'ready' && document.visibilityState === 'visible' && !readingRoot.contains(document.activeElement)) {
-      renderReading(readingRoot, { status: home.status, place: home.place, insights, scale, error: home.error, fetchedAt: home.data?.fetchedAt ?? null }, readingCallbacks);
+    if (
+      home.status === 'ready' &&
+      document.visibilityState === 'visible' &&
+      !readingRoot.contains(document.activeElement)
+    ) {
+      renderReading(
+        readingRoot,
+        {
+          status: home.status,
+          place: home.place,
+          insights,
+          scale,
+          error: home.error,
+          fetchedAt: home.data?.fetchedAt ?? null,
+        },
+        readingCallbacks,
+      );
     }
   }, 60_000);
 
@@ -280,22 +361,39 @@ export function startApp(): void {
   const planRoot = byId('plan-root');
   store.select(
     (s) => [s.plan, s.briefing, s.briefingStatus, s.briefingModel] as const,
-    (plan, briefing, briefingStatus, model) => renderPlan(planRoot, { plan, briefing, briefingStatus, model }),
+    (plan, briefing, briefingStatus, model) =>
+      renderPlan(planRoot, { plan, briefing, briefingStatus, model }),
   );
 
   const airRoot = byId('air-root');
-  store.select((s) => [s.insights] as const, (insights) => renderAirDetails(airRoot, insights));
+  store.select(
+    (s) => [s.insights] as const,
+    (insights) => renderAirDetails(airRoot, insights),
+  );
 
   const forecastRoot = byId('forecast-root');
-  store.select((s) => [s.insights] as const, (insights) => renderForecast(forecastRoot, insights));
+  store.select(
+    (s) => [s.insights] as const,
+    (insights) => renderForecast(forecastRoot, insights),
+  );
 
   const map = createMapView(byId('map-root'), (coordinates) => pickCoordinates(coordinates, 'map'));
   store.select(
     (s) => [s.home.place, s.insights, s.other.place, s.otherInsights] as const,
     (homePlace, insights, otherPlace, otherInsights) => {
       const markers = [];
-      if (homePlace) markers.push({ place: homePlace, color: insights?.reading.category.color ?? '#888888', label: `${homePlace.name}: ${insights ? `${insights.reading.aqi} ${insights.reading.category.label}` : 'loading'}` });
-      if (otherPlace) markers.push({ place: otherPlace, color: otherInsights?.reading.category.color ?? '#888888', label: `${otherPlace.name}: ${otherInsights ? `${otherInsights.reading.aqi} ${otherInsights.reading.category.label}` : 'loading'}` });
+      if (homePlace)
+        markers.push({
+          place: homePlace,
+          color: insights?.reading.category.color ?? '#888888',
+          label: `${homePlace.name}: ${insights ? `${insights.reading.aqi} ${insights.reading.category.label}` : 'loading'}`,
+        });
+      if (otherPlace)
+        markers.push({
+          place: otherPlace,
+          color: otherInsights?.reading.category.color ?? '#888888',
+          label: `${otherPlace.name}: ${otherInsights ? `${otherInsights.reading.aqi} ${otherInsights.reading.category.label}` : 'loading'}`,
+        });
       map.update(markers);
     },
   );
@@ -306,11 +404,20 @@ export function startApp(): void {
     placeholder: 'Search a city',
     onSelect: (place) => void loadOther(place),
   });
-  const compare = createCompare(byId('compare-root'), comparePicker, (place) => void loadOther(place));
+  const compare = createCompare(
+    byId('compare-root'),
+    comparePicker,
+    (place) => void loadOther(place),
+  );
   store.select(
     (s) => [s.home, s.insights, s.other, s.otherInsights] as const,
     (home, insights, other, otherInsights) => {
-      const toSide = (slot: AirSlot, slotInsights: Insights | null): CompareSide => ({ place: slot.place, insights: slotInsights, status: slot.status, error: slot.error });
+      const toSide = (slot: AirSlot, slotInsights: Insights | null): CompareSide => ({
+        place: slot.place,
+        insights: slotInsights,
+        status: slot.status,
+        error: slot.error,
+      });
       compare.render(toSide(home, insights), toSide(other, otherInsights));
     },
   );
@@ -320,7 +427,11 @@ export function startApp(): void {
   const advisoryRoot = byId('advisory-root');
   store.select(
     (s) => [s.insights, s.home.place] as const,
-    (insights, place) => renderAdvisory(advisoryRoot, insights && place ? buildCommunityAdvisory(insights, place.name) : null),
+    (insights, place) =>
+      renderAdvisory(
+        advisoryRoot,
+        insights && place ? buildCommunityAdvisory(insights, place.name) : null,
+      ),
   );
 
   void loadHome(initialPlace);

@@ -28,7 +28,8 @@ export const BRIEFING_SCHEMA = {
     priorityIds: {
       type: 'ARRAY',
       items: { type: 'STRING' },
-      description: 'The ids of the 3 most important actions for this household, most important first.',
+      description:
+        'The ids of the 3 most important actions for this household, most important first.',
     },
     extraTips: {
       type: 'ARRAY',
@@ -37,7 +38,8 @@ export const BRIEFING_SCHEMA = {
         properties: { title: { type: 'STRING' }, detail: { type: 'STRING' } },
         required: ['title', 'detail'],
       },
-      description: 'Up to 3 short extra tips specific to this household that the actions do not cover. No numbers.',
+      description:
+        'Up to 3 short extra tips specific to this household that the actions do not cover. No numbers.',
     },
   },
   required: ['headline', 'summary', 'priorityIds', 'extraTips'],

@@ -2,7 +2,11 @@ import { describe, expect, it } from 'vitest';
 import { ACTION_ID_PATTERN } from '../../shared/assistant.js';
 import { buildCommunityAdvisory } from '../../src/domain/advisory.js';
 import { answerLocally } from '../../src/domain/assistant/localAnswer.js';
-import { prioritizedActions, toAssistantContext, topActions } from '../../src/domain/assistant/context.js';
+import {
+  prioritizedActions,
+  toAssistantContext,
+  topActions,
+} from '../../src/domain/assistant/context.js';
 import { deriveInsights, type Insights } from '../../src/domain/insights.js';
 import { PLAN_LIMITS, allActions, buildPlan } from '../../src/domain/recommendations/engine.js';
 import { household, syntheticAirData, winterCycle } from '../helpers.js';
@@ -37,7 +41,11 @@ describe('deriveInsights', () => {
 
 describe('buildPlan', () => {
   it('produces unique, well-formed action ids within the section limits', () => {
-    const plan = buildPlan(smoggy, household({ heating: 'wood_or_coal', conditions: ['asthma'] }), place);
+    const plan = buildPlan(
+      smoggy,
+      household({ heating: 'wood_or_coal', conditions: ['asthma'] }),
+      place,
+    );
     const ids = allActions(plan).map((action) => action.id);
     expect(new Set(ids).size).toBe(ids.length);
     ids.forEach((id) => expect(id).toMatch(ACTION_ID_PATTERN));
@@ -67,10 +75,18 @@ describe('buildPlan', () => {
   });
 
   it('only gives child-specific advice to households with children', () => {
-    const withKids = allActions(buildPlan(smoggy, household({ children: 2 }), place)).map((a) => a.id);
-    const without = allActions(buildPlan(smoggy, household({ children: 0 }), place)).map((a) => a.id);
-    expect(withKids.some((id) => id.startsWith('routine-play') || id === 'routine-school-run')).toBe(true);
-    expect(without.some((id) => id.startsWith('routine-play') || id === 'routine-school-run')).toBe(false);
+    const withKids = allActions(buildPlan(smoggy, household({ children: 2 }), place)).map(
+      (a) => a.id,
+    );
+    const without = allActions(buildPlan(smoggy, household({ children: 0 }), place)).map(
+      (a) => a.id,
+    );
+    expect(
+      withKids.some((id) => id.startsWith('routine-play') || id === 'routine-school-run'),
+    ).toBe(true);
+    expect(without.some((id) => id.startsWith('routine-play') || id === 'routine-school-run')).toBe(
+      false,
+    );
   });
 
   it('moves exercise indoors on very poor days and keeps it outside on clean days', () => {
@@ -118,7 +134,11 @@ describe('assistant context', () => {
 
   it('sends only rule-engine facts', () => {
     expect(context.aqi).toBe(smoggy.reading.aqi);
-    expect(context.actions.map((a) => a.id)).toEqual(allActions(plan).map((a) => a.id).slice(0, 14));
+    expect(context.actions.map((a) => a.id)).toEqual(
+      allActions(plan)
+        .map((a) => a.id)
+        .slice(0, 14),
+    );
   });
 
   it('applies the model ranking using known ids only', () => {

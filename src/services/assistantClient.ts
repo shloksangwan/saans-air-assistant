@@ -12,7 +12,10 @@ const TIMEOUT_MS = 20_000;
 /** Set once the server reports that no model is configured, so we stop asking. */
 let modelConfigured = true;
 
-async function post(request: AssistantRequest, signal?: AbortSignal): Promise<AssistantResponse | null> {
+async function post(
+  request: AssistantRequest,
+  signal?: AbortSignal,
+): Promise<AssistantResponse | null> {
   if (!modelConfigured) return null;
   try {
     const body = await fetchJson(ASSISTANT_ENDPOINT, {
@@ -36,7 +39,9 @@ async function post(request: AssistantRequest, signal?: AbortSignal): Promise<As
 function isAssistantResponse(body: unknown): body is AssistantResponse {
   if (typeof body !== 'object' || body === null) return false;
   const candidate = body as Partial<AssistantResponse>;
-  return candidate.source === 'gemini' && (candidate.mode === 'briefing' || candidate.mode === 'ask');
+  return (
+    candidate.source === 'gemini' && (candidate.mode === 'briefing' || candidate.mode === 'ask')
+  );
 }
 
 /** The model's personal briefing, or null when the rule engine should speak alone. */
@@ -45,7 +50,9 @@ export async function requestBriefing(
   signal?: AbortSignal,
 ): Promise<{ briefing: AssistantBriefing; model: string } | null> {
   const response = await post({ mode: 'briefing', context }, signal);
-  return response?.mode === 'briefing' ? { briefing: response.briefing, model: response.model } : null;
+  return response?.mode === 'briefing'
+    ? { briefing: response.briefing, model: response.model }
+    : null;
 }
 
 export async function askAssistant(

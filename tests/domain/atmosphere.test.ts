@@ -78,7 +78,13 @@ describe('sanitizeHousehold', () => {
       conditions: ['asthma', 'asthma', 'werewolf'],
       extra: '<script>',
     });
-    expect(result).toMatchObject({ adults: 12, children: 0, elderly: 2, commuteKm: 100, commute: DEFAULT_HOUSEHOLD.commute });
+    expect(result).toMatchObject({
+      adults: 12,
+      children: 0,
+      elderly: 2,
+      commuteKm: 100,
+      commute: DEFAULT_HOUSEHOLD.commute,
+    });
     expect(result.conditions).toEqual(['asthma']);
     expect(result).not.toHaveProperty('extra');
   });

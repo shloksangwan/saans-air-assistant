@@ -106,16 +106,19 @@ export function parseAirQuality(json: unknown, fetchedAt: number): Omit<AirData,
   ) as Record<PollutantId, (number | null)[]>;
   const series: PollutantSeries = { time, values };
 
-  const hasAnyParticulate = values.pm2_5.some((v) => v !== null) || values.pm10.some((v) => v !== null);
+  const hasAnyParticulate =
+    values.pm2_5.some((v) => v !== null) || values.pm10.some((v) => v !== null);
   if (!hasAnyParticulate) throw new DataError('No particulate data is available for this spot.');
 
-  const currentTime = typeof current.time === 'number' ? current.time : Math.floor(fetchedAt / 1000);
+  const currentTime =
+    typeof current.time === 'number' ? current.time : Math.floor(fetchedAt / 1000);
   // The current hour sits inside the hourly series; pick the last hour that has started.
   const firstLater = time.findIndex((t) => t > currentTime);
   const currentIndex = firstLater === -1 ? time.length - 1 : Math.max(0, firstLater - 1);
 
   const timeZone = typeof root.timezone === 'string' && root.timezone ? root.timezone : 'UTC';
-  const utcOffsetSeconds = typeof root.utc_offset_seconds === 'number' ? root.utc_offset_seconds : 0;
+  const utcOffsetSeconds =
+    typeof root.utc_offset_seconds === 'number' ? root.utc_offset_seconds : 0;
 
   return {
     timeZone,
@@ -166,11 +169,17 @@ async function loadAirData(coordinates: Coordinates): Promise<AirData> {
   ]);
   if (air.status === 'rejected') throw air.reason;
   const parsed = parseAirQuality(air.value, Date.now());
-  return { ...parsed, weather: weather.status === 'fulfilled' ? parseWeather(weather.value) : null };
+  return {
+    ...parsed,
+    weather: weather.status === 'fulfilled' ? parseWeather(weather.value) : null,
+  };
 }
 
 /** Air quality plus weather for a place, cached for ten minutes. */
-export function getAirData(coordinates: Coordinates, options: { refresh?: boolean } = {}): Promise<AirData> {
+export function getAirData(
+  coordinates: Coordinates,
+  options: { refresh?: boolean } = {},
+): Promise<AirData> {
   if (!isValidCoordinates(coordinates)) {
     return Promise.reject(new DataError('Those coordinates are not on Earth.'));
   }

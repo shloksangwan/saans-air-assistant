@@ -24,7 +24,8 @@ export const POLLUTANTS: Readonly<Record<PollutantId, PollutantInfo>> = {
     name: 'Fine particles',
     displayUnit: 'µg/m³',
     whoGuideline: { value: 15, period: '24-hour' },
-    sources: 'Vehicle exhaust, crop and garbage burning, wood and coal fires. Small enough to enter the blood.',
+    sources:
+      'Vehicle exhaust, crop and garbage burning, wood and coal fires. Small enough to enter the blood.',
   },
   pm10: {
     id: 'pm10',

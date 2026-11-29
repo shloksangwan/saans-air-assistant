@@ -42,16 +42,27 @@ function scaleSwitch(current: ScaleId, onChange: (scale: ScaleId) => void): HTML
 }
 
 /** The hero: the place, the number, and what it means in one line. */
-export function renderReading(root: HTMLElement, props: ReadingProps, callbacks: ReadingCallbacks): void {
+export function renderReading(
+  root: HTMLElement,
+  props: ReadingProps,
+  callbacks: ReadingCallbacks,
+): void {
   const { status, place, insights } = props;
   root.setAttribute('aria-busy', String(status === 'loading'));
   const placeName = place?.name ?? 'Your city';
-  const where = place ? [place.region, place.country].filter((part) => part && part !== place.name).join(', ') : '';
+  const where = place
+    ? [place.region, place.country].filter((part) => part && part !== place.name).join(', ')
+    : '';
 
   const heading = el(
     'div',
     { className: 'reading__place' },
-    el('h1', { className: 'reading__title' }, el('span', { className: 'visually-hidden', text: 'Air quality in ' }), placeName),
+    el(
+      'h1',
+      { className: 'reading__title' },
+      el('span', { className: 'visually-hidden', text: 'Air quality in ' }),
+      placeName,
+    ),
     where ? el('p', { className: 'reading__where', text: where }) : null,
   );
 
@@ -63,7 +74,12 @@ export function renderReading(root: HTMLElement, props: ReadingProps, callbacks:
         'div',
         { className: 'reading__problem', attrs: { role: 'alert' } },
         el('p', { text: props.error ?? 'The air-quality service did not answer.' }),
-        el('button', { className: 'button', text: 'Try again', attrs: { type: 'button' }, on: { click: callbacks.onRefresh } }),
+        el('button', {
+          className: 'button',
+          text: 'Try again',
+          attrs: { type: 'button' },
+          on: { click: callbacks.onRefresh },
+        }),
       ),
     );
     return;
@@ -73,8 +89,21 @@ export function renderReading(root: HTMLElement, props: ReadingProps, callbacks:
     replaceChildren(
       root,
       heading,
-      el('p', { className: 'reading__aqi' }, el('span', { className: 'numeral numeral--waiting', text: '···', attrs: { 'aria-hidden': 'true' } })),
-      el('p', { className: 'reading__verdict', text: place ? `Reading the air over ${place.name}…` : 'Search for a city or use your location.' }),
+      el(
+        'p',
+        { className: 'reading__aqi' },
+        el('span', {
+          className: 'numeral numeral--waiting',
+          text: '···',
+          attrs: { 'aria-hidden': 'true' },
+        }),
+      ),
+      el('p', {
+        className: 'reading__verdict',
+        text: place
+          ? `Reading the air over ${place.name}…`
+          : 'Search for a city or use your location.',
+      }),
     );
     return;
   }
@@ -86,8 +115,16 @@ export function renderReading(root: HTMLElement, props: ReadingProps, callbacks:
 
   const facts: (HTMLElement | null)[] = [
     cigarettes !== null && cigarettes >= 0.5
-      ? el('p', { className: 'reading__fact reading__fact--lead' }, `Breathing this for a day is like smoking ${formatAmount(cigarettes)} ${cigarettes < 1.5 ? 'cigarette' : 'cigarettes'}.`)
-      : el('p', { className: 'reading__fact reading__fact--lead' }, 'Breathing this for a day is close to the WHO’s healthy limit.'),
+      ? el(
+          'p',
+          { className: 'reading__fact reading__fact--lead' },
+          `Breathing this for a day is like smoking ${formatAmount(cigarettes)} ${cigarettes < 1.5 ? 'cigarette' : 'cigarettes'}.`,
+        )
+      : el(
+          'p',
+          { className: 'reading__fact reading__fact--lead' },
+          'Breathing this for a day is close to the WHO’s healthy limit.',
+        ),
     dominantValue !== undefined && reading.dominant !== 'co'
       ? el(
           'p',
@@ -118,9 +155,16 @@ export function renderReading(root: HTMLElement, props: ReadingProps, callbacks:
         'p',
         { className: 'reading__updated' },
         el('span', { text: `Model hour ${formatClock(insights.now, timeZone)} local time` }),
-        el('span', { text: props.fetchedAt ? `fetched ${formatAge(props.fetchedAt, Date.now())}` : '' }),
+        el('span', {
+          text: props.fetchedAt ? `fetched ${formatAge(props.fetchedAt, Date.now())}` : '',
+        }),
       ),
-      el('button', { className: 'button button--quiet', text: 'Refresh', attrs: { type: 'button' }, on: { click: callbacks.onRefresh } }),
+      el('button', {
+        className: 'button button--quiet',
+        text: 'Refresh',
+        attrs: { type: 'button' },
+        on: { click: callbacks.onRefresh },
+      }),
     ),
   );
 }

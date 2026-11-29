@@ -54,7 +54,8 @@ export async function generateJson(request: GeminiRequest): Promise<unknown> {
     throw new GeminiError('Could not reach Gemini.');
   }
 
-  if (!response.ok) throw new GeminiError(`Gemini answered with status ${response.status}.`, response.status);
+  if (!response.ok)
+    throw new GeminiError(`Gemini answered with status ${response.status}.`, response.status);
 
   const body = (await response.json().catch(() => null)) as {
     candidates?: { content?: { parts?: { text?: unknown }[] }; finishReason?: string }[];
@@ -63,7 +64,10 @@ export async function generateJson(request: GeminiRequest): Promise<unknown> {
   const text = candidate?.content?.parts
     ?.map((part) => (typeof part.text === 'string' ? part.text : ''))
     .join('');
-  if (!text) throw new GeminiError(`Gemini returned no text (${candidate?.finishReason ?? 'unknown reason'}).`);
+  if (!text)
+    throw new GeminiError(
+      `Gemini returned no text (${candidate?.finishReason ?? 'unknown reason'}).`,
+    );
 
   try {
     return JSON.parse(text) as unknown;

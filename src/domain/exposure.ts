@@ -1,4 +1,4 @@
-import type { CommuteMode, Household } from '../../shared/household.js';
+import type { CommuteMode } from '../../shared/household.js';
 
 /**
  * Exposure model: inhaled dose = concentration × breathing rate × time × microenvironment factor.
@@ -47,7 +47,9 @@ interface CommuteProfile {
   factor: number;
 }
 
-export const COMMUTE_PROFILES: Readonly<Record<Exclude<CommuteMode, 'work_from_home'>, CommuteProfile>> = {
+export const COMMUTE_PROFILES: Readonly<
+  Record<Exclude<CommuteMode, 'work_from_home'>, CommuteProfile>
+> = {
   car: { speedKmh: 22, activity: 'rest', factor: MICROENVIRONMENT_FACTOR.carRecirculation },
   two_wheeler: { speedKmh: 25, activity: 'light', factor: 1.3 },
   auto_rickshaw: { speedKmh: 20, activity: 'rest', factor: 1.4 },
@@ -106,13 +108,4 @@ export function commuteDose(mode: CommuteMode, oneWayKm: number, pm25: number): 
   if (mode === 'work_from_home') return 0;
   const profile = COMMUTE_PROFILES[mode];
   return inhaledDose(pm25, profile.activity, commuteHours(mode, oneWayKm), profile.factor);
-}
-
-/** PM2.5 the whole household inhales in a day spent mostly indoors, in µg. */
-export function householdDailyDose(household: Household, pm25: number, indoorFactor: number): number {
-  const airPerDay =
-    household.adults * DAILY_AIR_M3.adult +
-    household.children * DAILY_AIR_M3.child +
-    household.elderly * DAILY_AIR_M3.elderly;
-  return Math.max(0, pm25) * airPerDay * indoorFactor;
 }

@@ -38,7 +38,11 @@ const context: AssistantContext = {
 function geminiReply(payload: unknown, status = 200) {
   return vi.fn(async () =>
     Response.json(
-      { candidates: [{ content: { parts: [{ text: JSON.stringify(payload) }] }, finishReason: 'STOP' }] },
+      {
+        candidates: [
+          { content: { parts: [{ text: JSON.stringify(payload) }] }, finishReason: 'STOP' },
+        ],
+      },
       { status },
     ),
   );
@@ -52,11 +56,19 @@ function deps(overrides: Partial<AssistantDeps> = {}): AssistantDeps {
   };
 }
 
-const briefingRequest = { method: 'POST', body: { mode: 'briefing', context }, clientId: '1.2.3.4' };
+const briefingRequest = {
+  method: 'POST',
+  body: { mode: 'briefing', context },
+  clientId: '1.2.3.4',
+};
 
 describe('validateAssistantRequest', () => {
   it('accepts a valid briefing and drops unknown keys', () => {
-    const result = validateAssistantRequest({ mode: 'briefing', context: { ...context, evil: 1 }, extra: true });
+    const result = validateAssistantRequest({
+      mode: 'briefing',
+      context: { ...context, evil: 1 },
+      extra: true,
+    });
     expect(result.ok).toBe(true);
     if (result.ok) expect(result.value.context).not.toHaveProperty('evil');
   });
@@ -66,8 +78,20 @@ describe('validateAssistantRequest', () => {
     [{ mode: 'briefing', context: { ...context, aqi: -1 } }, 'context.aqi'],
     [{ mode: 'briefing', context: { ...context, scale: 'uk' } }, 'context.scale'],
     [{ mode: 'briefing', context: { ...context, place: 'x'.repeat(200) } }, 'context.place'],
-    [{ mode: 'briefing', context: { ...context, household: { ...context.household, commute: 'jet' } } }, 'household.commute'],
-    [{ mode: 'briefing', context: { ...context, actions: [{ id: 'BAD ID', title: 't', impact: 'i' }] } }, 'actions[0].id'],
+    [
+      {
+        mode: 'briefing',
+        context: { ...context, household: { ...context.household, commute: 'jet' } },
+      },
+      'household.commute',
+    ],
+    [
+      {
+        mode: 'briefing',
+        context: { ...context, actions: [{ id: 'BAD ID', title: 't', impact: 'i' }] },
+      },
+      'actions[0].id',
+    ],
     [{ mode: 'ask', context, question: '' }, 'question'],
     [{ mode: 'ask', context, question: 'q'.repeat(301) }, 'question'],
     ['not json', 'body'],
@@ -78,7 +102,11 @@ describe('validateAssistantRequest', () => {
   });
 
   it('strips control characters from the question', () => {
-    const result = validateAssistantRequest({ mode: 'ask', context, question: 'Is it\u0000 safe‮?' });
+    const result = validateAssistantRequest({
+      mode: 'ask',
+      context,
+      question: 'Is it\u0000 safe‮?',
+    });
     expect(result.ok && result.value.mode === 'ask' && result.value.question).toBe('Is it safe ?');
   });
 });
@@ -136,7 +164,10 @@ describe('handleAssistantRequest', () => {
 
   it('rejects invalid bodies before calling the model', async () => {
     const fetchImpl = vi.fn();
-    const result = await handleAssistantRequest({ ...briefingRequest, body: { mode: 'briefing' } }, deps({ fetchImpl }));
+    const result = await handleAssistantRequest(
+      { ...briefingRequest, body: { mode: 'briefing' } },
+      deps({ fetchImpl }),
+    );
     expect(result.status).toBe(400);
     expect(fetchImpl).not.toHaveBeenCalled();
   });
@@ -152,33 +183,47 @@ describe('handleAssistantRequest', () => {
     const first = await handleAssistantRequest(briefingRequest, shared);
     const second = await handleAssistantRequest(briefingRequest, shared);
     expect(first.status).toBe(200);
-    expect(first.body).toMatchObject({ source: 'gemini', mode: 'briefing', briefing: { priorityIds: ['indoor-diy-purifier'] } });
+    expect(first.body).toMatchObject({
+      source: 'gemini',
+      mode: 'briefing',
+      briefing: { priorityIds: ['indoor-diy-purifier'] },
+    });
     expect(second.headers['X-Cache']).toBe('HIT');
     expect(fetchImpl).toHaveBeenCalledTimes(1);
   });
 
   it('sends the key in a header, never in the URL', async () => {
     const fetchImpl = geminiReply({ answer: 'Stay in.' });
-    await handleAssistantRequest({ ...briefingRequest, body: { mode: 'ask', context, question: 'Walk?' } }, deps({ fetchImpl }));
+    await handleAssistantRequest(
+      { ...briefingRequest, body: { mode: 'ask', context, question: 'Walk?' } },
+      deps({ fetchImpl }),
+    );
     const [url, init] = fetchImpl.mock.calls[0] as unknown as [string, RequestInit];
     expect(url).not.toContain('test-key');
     expect((init.headers as Record<string, string>)['x-goog-api-key']).toBe('test-key');
   });
 
   it('maps upstream failures to 502', async () => {
-    const result = await handleAssistantRequest(briefingRequest, deps({ fetchImpl: geminiReply({}, 500) }));
+    const result = await handleAssistantRequest(
+      briefingRequest,
+      deps({ fetchImpl: geminiReply({}, 500) }),
+    );
     expect(result.status).toBe(502);
   });
 
   it('maps unusable model output to 502', async () => {
-    const result = await handleAssistantRequest(briefingRequest, deps({ fetchImpl: geminiReply({ nope: 1 }) }));
+    const result = await handleAssistantRequest(
+      briefingRequest,
+      deps({ fetchImpl: geminiReply({ nope: 1 }) }),
+    );
     expect(result.status).toBe(502);
   });
 
   it('rate-limits each client', async () => {
     const limited = deps({ env: {}, rateLimiter: new SlidingWindowRateLimiter(2, 60_000) });
     const statuses = [];
-    for (let i = 0; i < 3; i += 1) statuses.push((await handleAssistantRequest(briefingRequest, limited)).status);
+    for (let i = 0; i < 3; i += 1)
+      statuses.push((await handleAssistantRequest(briefingRequest, limited)).status);
     expect(statuses).toEqual([503, 503, 429]);
   });
 });
@@ -201,7 +246,9 @@ describe('limits', () => {
 
 describe('security headers', () => {
   it('vercel.json serves the same Content-Security-Policy as the code', () => {
-    const vercel = JSON.parse(readFileSync(new URL('../../vercel.json', import.meta.url), 'utf8')) as {
+    const vercel = JSON.parse(
+      readFileSync(new URL('../../vercel.json', import.meta.url), 'utf8'),
+    ) as {
       headers: { headers: { key: string; value: string }[] }[];
     };
     const csp = vercel.headers

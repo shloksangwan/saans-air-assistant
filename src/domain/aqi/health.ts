@@ -31,12 +31,14 @@ export const HEALTH_GUIDANCE: Readonly<Record<SeverityLevel, HealthGuidance>> = 
   3: {
     meaning: 'Everyone may begin to feel effects; sensitive groups more seriously.',
     everyone: 'Shorten time outdoors and avoid hard exercise outside.',
-    sensitive: 'Stay indoors as much as possible and use a purifier in the room you spend most time in.',
+    sensitive:
+      'Stay indoors as much as possible and use a purifier in the room you spend most time in.',
   },
   4: {
     meaning: 'Health alert: the risk of effects is raised for everyone.',
     everyone: 'Avoid outdoor exercise. Wear a well-fitting N95 if you must be out for long.',
-    sensitive: 'Stay indoors with windows shut and a purifier running. Watch for chest pain or wheezing.',
+    sensitive:
+      'Stay indoors with windows shut and a purifier running. Watch for chest pain or wheezing.',
   },
   5: {
     meaning: 'Emergency conditions: everyone is likely to be affected.',

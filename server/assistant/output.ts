@@ -16,7 +16,10 @@ function cleanText(value: unknown, max: number): string | null {
   return cleaned.length <= max ? cleaned : `${cleaned.slice(0, max - 1).trimEnd()}…`;
 }
 
-export function parseBriefing(raw: unknown, allowedIds: ReadonlySet<string>): AssistantBriefing | null {
+export function parseBriefing(
+  raw: unknown,
+  allowedIds: ReadonlySet<string>,
+): AssistantBriefing | null {
   if (typeof raw !== 'object' || raw === null) return null;
   const record = raw as Record<string, unknown>;
   const headline = cleanText(record.headline, ASSISTANT_LIMITS.maxHeadlineChars);
@@ -24,7 +27,13 @@ export function parseBriefing(raw: unknown, allowedIds: ReadonlySet<string>): As
   if (!headline || !summary) return null;
 
   const priorityIds = Array.isArray(record.priorityIds)
-    ? [...new Set(record.priorityIds.filter((id): id is string => typeof id === 'string' && allowedIds.has(id)))].slice(0, 3)
+    ? [
+        ...new Set(
+          record.priorityIds.filter(
+            (id): id is string => typeof id === 'string' && allowedIds.has(id),
+          ),
+        ),
+      ].slice(0, 3)
     : [];
 
   const extraTips = Array.isArray(record.extraTips)

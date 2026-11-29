@@ -1,4 +1,11 @@
-import { COMMUTE_PROFILES, MICROENVIRONMENT_FACTOR, N95_REAL_WORLD_REDUCTION, commuteDose, inhaledDose, percentReduction } from '../exposure.js';
+import {
+  COMMUTE_PROFILES,
+  MICROENVIRONMENT_FACTOR,
+  N95_REAL_WORLD_REDUCTION,
+  commuteDose,
+  inhaledDose,
+  percentReduction,
+} from '../exposure.js';
 import { HOUR } from '../forecast.js';
 import { formatAmount, formatPercent } from '../format.js';
 import { COMMUTE_PHRASES } from '../labels.js';
@@ -30,7 +37,11 @@ export const exerciseRule: Rule = (ctx) => {
       detail: `The air is ${ctx.categoryLabel.toLowerCase()} today, so a walk or run outside is fine.`,
       time: ctx.morning.time,
       timeLabel: ctx.hour(ctx.morning.time),
-      impact: { kind: 'health', headline: 'No change needed today', basis: `AQI ${ctx.aqi} is within the acceptable range.` },
+      impact: {
+        kind: 'health',
+        headline: 'No change needed today',
+        basis: `AQI ${ctx.aqi} is within the acceptable range.`,
+      },
       priority: 25,
     });
   }
@@ -63,7 +74,8 @@ export const exerciseRule: Rule = (ctx) => {
     return routine({
       id: 'routine-exercise-ease',
       title: 'Keep today’s workout easy: a walk, not a run',
-      detail: 'The air stays similar all day, so timing will not help much. Lower intensity means slower, shallower breaths and fewer particles reaching the lungs.',
+      detail:
+        'The air stays similar all day, so timing will not help much. Lower intensity means slower, shallower breaths and fewer particles reaching the lungs.',
       time: ctx.morning.time,
       timeLabel: ctx.hour(ctx.morning.time),
       impact: {
@@ -100,8 +112,20 @@ export const exerciseRule: Rule = (ctx) => {
 export const schoolRunRule: Rule = (ctx) => {
   const { children } = ctx.household;
   if (children === 0 || ctx.level < 2) return null;
-  const roadside = inhaledDose(ctx.morning.pm25 ?? ctx.pm25Now, 'light', SCHOOL_RUN_HOURS, MICROENVIRONMENT_FACTOR.roadside) * children;
-  const quiet = inhaledDose(ctx.morning.pm25 ?? ctx.pm25Now, 'light', SCHOOL_RUN_HOURS, MICROENVIRONMENT_FACTOR.quietStreet) * children;
+  const roadside =
+    inhaledDose(
+      ctx.morning.pm25 ?? ctx.pm25Now,
+      'light',
+      SCHOOL_RUN_HOURS,
+      MICROENVIRONMENT_FACTOR.roadside,
+    ) * children;
+  const quiet =
+    inhaledDose(
+      ctx.morning.pm25 ?? ctx.pm25Now,
+      'light',
+      SCHOOL_RUN_HOURS,
+      MICROENVIRONMENT_FACTOR.quietStreet,
+    ) * children;
   const time = nextLocalHour(ctx.now, ctx.utcOffsetSeconds, 8);
   return routine({
     id: 'routine-school-run',
@@ -116,7 +140,8 @@ export const schoolRunRule: Rule = (ctx) => {
     impact: {
       kind: 'exposure',
       headline: `${formatPercent(percentReduction(roadside, quiet))} less PM2.5 on the way to school`,
-      basis: 'Roadside PM2.5 runs about 30% above the general reading in commuter studies; a side street sits close to the background level.',
+      basis:
+        'Roadside PM2.5 runs about 30% above the general reading in commuter studies; a side street sits close to the background level.',
       avoidedUg: roadside - quiet,
     },
     priority: 70 + ctx.level * 3,
@@ -137,7 +162,8 @@ export const commuteRule: Rule = (ctx) => {
     return routine({
       id: 'routine-car-recirculate',
       title: 'Drive with windows up and the AC on recirculate',
-      detail: 'Fresh-air mode pulls in the exhaust of the vehicle in front. Recirculation keeps cabin PM2.5 well below the road outside.',
+      detail:
+        'Fresh-air mode pulls in the exhaust of the vehicle in front. Recirculation keeps cabin PM2.5 well below the road outside.',
       time,
       timeLabel: ctx.hour(time),
       impact: {
@@ -184,10 +210,15 @@ export const ventilateRule: Rule = (ctx) => {
     return routine({
       id: 'routine-ventilate-freely',
       title: 'Open the windows and let the house breathe',
-      detail: 'Outdoor air is clean today, so ventilating clears cooking fumes, damp and stale air.',
+      detail:
+        'Outdoor air is clean today, so ventilating clears cooking fumes, damp and stale air.',
       time: ctx.cleanest?.start ?? nextLocalHour(ctx.now, ctx.utcOffsetSeconds, 11),
       timeLabel: ctx.cleanest ? ctx.window(ctx.cleanest) : 'Any time',
-      impact: { kind: 'health', headline: 'Fresher indoor air at no cost', basis: 'Indoor air collects cooking smoke and CO₂ when a home stays shut.' },
+      impact: {
+        kind: 'health',
+        headline: 'Fresher indoor air at no cost',
+        basis: 'Indoor air collects cooking smoke and CO₂ when a home stays shut.',
+      },
       priority: 30,
     });
   }
@@ -215,8 +246,11 @@ export const closeUpRule: Rule = (ctx) => {
   const evening = nextLocalHour(ctx.now - 6 * HOUR, ctx.utcOffsetSeconds, 18);
   const time = ctx.worst && ctx.worst.start < evening ? ctx.worst.start : evening;
   const people = ctx.members;
-  const open = inhaledDose(ctx.pm25Day, 'sleep', SLEEP_HOURS, MICROENVIRONMENT_FACTOR.indoorsWindowsOpen) * people;
-  const shut = inhaledDose(ctx.pm25Day, 'sleep', SLEEP_HOURS, MICROENVIRONMENT_FACTOR.indoorsClosed) * people;
+  const open =
+    inhaledDose(ctx.pm25Day, 'sleep', SLEEP_HOURS, MICROENVIRONMENT_FACTOR.indoorsWindowsOpen) *
+    people;
+  const shut =
+    inhaledDose(ctx.pm25Day, 'sleep', SLEEP_HOURS, MICROENVIRONMENT_FACTOR.indoorsClosed) * people;
   return routine({
     id: 'routine-close-up',
     title: ctx.stagnantTonight
@@ -249,7 +283,8 @@ export const playRule: Rule = (ctx) => {
     return routine({
       id: 'routine-play-window',
       title: `Save outdoor play for ${ctx.window(ctx.cleanest)}`,
-      detail: 'Running games mean deep, fast breaths. Keeping them to the cleanest hours protects growing lungs without cancelling play.',
+      detail:
+        'Running games mean deep, fast breaths. Keeping them to the cleanest hours protects growing lungs without cancelling play.',
       audience: children === 1 ? 'Your child' : 'Your children',
       time: ctx.cleanest.start,
       timeLabel: ctx.window(ctx.cleanest),
@@ -263,11 +298,13 @@ export const playRule: Rule = (ctx) => {
     });
   }
 
-  const indoors = inhaledDose(pm25, 'moderate', PLAY_HOURS, MICROENVIRONMENT_FACTOR.indoorsClosed) * children;
+  const indoors =
+    inhaledDose(pm25, 'moderate', PLAY_HOURS, MICROENVIRONMENT_FACTOR.indoorsClosed) * children;
   return routine({
     id: 'routine-play-indoors',
     title: 'Move play indoors today',
-    detail: 'Board games, dancing, a blanket fort: anything active that keeps the windows shut until the air improves.',
+    detail:
+      'Board games, dancing, a blanket fort: anything active that keeps the windows shut until the air improves.',
     audience: children === 1 ? 'Your child' : 'Your children',
     time: nextLocalHour(ctx.now, ctx.utcOffsetSeconds, 16),
     timeLabel: 'Afternoon',
@@ -288,11 +325,16 @@ export const eldersRule: Rule = (ctx) => {
   return routine({
     id: 'routine-elders-dawn',
     title: 'Keep elders in at dawn',
-    detail: 'Cold air and smog together tighten blood vessels and airways; heart attacks and asthma flare-ups rise on smoggy winter mornings. A walk after the sun is up, or a few rounds of the corridor, is safer.',
+    detail:
+      'Cold air and smog together tighten blood vessels and airways; heart attacks and asthma flare-ups rise on smoggy winter mornings. A walk after the sun is up, or a few rounds of the corridor, is safer.',
     audience: ctx.household.elderly === 1 ? 'Your elder' : 'Your elders',
     time,
     timeLabel: ctx.hour(time),
-    impact: { kind: 'health', headline: 'Lower strain on heart and lungs', basis: 'Dawn combines the day’s lowest temperature with its shallowest, most polluted air.' },
+    impact: {
+      kind: 'health',
+      headline: 'Lower strain on heart and lungs',
+      basis: 'Dawn combines the day’s lowest temperature with its shallowest, most polluted air.',
+    },
     priority: 68,
   });
 };
@@ -304,10 +346,15 @@ export const heaterSafetyRule: Rule = (ctx) => {
   return routine({
     id: 'routine-heater-safety',
     title: 'Put out the angithi before anyone sleeps',
-    detail: 'Charcoal and coal in a closed room build up carbon monoxide, which has no smell and kills in sleep every winter. Douse it outside and air the room before bed.',
+    detail:
+      'Charcoal and coal in a closed room build up carbon monoxide, which has no smell and kills in sleep every winter. Douse it outside and air the room before bed.',
     time,
     timeLabel: ctx.hour(time),
-    impact: { kind: 'safety', headline: 'Prevents carbon-monoxide poisoning', basis: 'CO from a smouldering fire can reach lethal levels in a sealed room within hours.' },
+    impact: {
+      kind: 'safety',
+      headline: 'Prevents carbon-monoxide poisoning',
+      basis: 'CO from a smouldering fire can reach lethal levels in a sealed room within hours.',
+    },
     priority: 98,
   });
 };
@@ -320,11 +367,16 @@ export const medicineRule: Rule = (ctx) => {
   return routine({
     id: 'routine-medicines',
     title: 'Keep inhalers and heart medicines within reach',
-    detail: 'Smog days bring more breathlessness and chest tightness. Follow your action plan, and call a doctor early if relievers are needed more often than usual.',
+    detail:
+      'Smog days bring more breathlessness and chest tightness. Follow your action plan, and call a doctor early if relievers are needed more often than usual.',
     audience: 'Anyone with asthma, COPD or heart disease',
     time,
     timeLabel: 'All day',
-    impact: { kind: 'health', headline: 'Faster response to flare-ups', basis: 'Hospital visits for asthma and heart problems rise on high-PM2.5 days.' },
+    impact: {
+      kind: 'health',
+      headline: 'Faster response to flare-ups',
+      basis: 'Hospital visits for asthma and heart problems rise on high-PM2.5 days.',
+    },
     priority: 66 + ctx.level * 2,
   });
 };
@@ -340,4 +392,3 @@ export const ROUTINE_RULES: readonly Rule[] = [
   ventilateRule,
   closeUpRule,
 ];
-

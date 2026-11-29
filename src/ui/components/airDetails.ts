@@ -18,25 +18,50 @@ function pollutantRow(insights: Insights, id: (typeof POLLUTANT_IDS)[number]): H
     el(
       'div',
       { className: 'pollutant__name' },
-      el('p', { className: 'pollutant__label' }, el('abbr', { text: info.label, attrs: { title: info.name } })),
-      el('p', { className: 'pollutant__plain', text: dominant ? `${info.name}, sets the index` : info.name }),
+      el(
+        'p',
+        { className: 'pollutant__label' },
+        el('abbr', { text: info.label, attrs: { title: info.name } }),
+      ),
+      el('p', {
+        className: 'pollutant__plain',
+        text: dominant ? `${info.name}, sets the index` : info.name,
+      }),
     ),
     el(
       'p',
       { className: 'pollutant__value' },
       value === null
         ? el('span', { text: 'Not reported here' })
-        : el('span', {}, el('strong', { text: formatAmount(toDisplayUnit(id, value)) }), ` ${info.displayUnit}`),
+        : el(
+            'span',
+            {},
+            el('strong', { text: formatAmount(toDisplayUnit(id, value)) }),
+            ` ${info.displayUnit}`,
+          ),
     ),
     el(
       'div',
-      { className: 'pollutant__bar', attrs: { role: 'img', 'aria-label': subIndex === undefined ? `${info.label}: no sub-index` : `${info.label} sub-index ${subIndex} of ${insights.scale.max}` } },
+      {
+        className: 'pollutant__bar',
+        attrs: {
+          role: 'img',
+          'aria-label':
+            subIndex === undefined
+              ? `${info.label}: no sub-index`
+              : `${info.label} sub-index ${subIndex} of ${insights.scale.max}`,
+        },
+      },
       el('span', { className: 'pollutant__fill', style: { '--share': `${share.toFixed(1)}%` } }),
     ),
     el(
       'p',
       { className: 'pollutant__who' },
-      multiple === null ? '' : multiple >= 1 ? `${formatAmount(multiple)}× the WHO ${info.whoGuideline.period} guideline` : 'Within the WHO guideline',
+      multiple === null
+        ? ''
+        : multiple >= 1
+          ? `${formatAmount(multiple)}× the WHO ${info.whoGuideline.period} guideline`
+          : 'Within the WHO guideline',
     ),
     el('p', { className: 'pollutant__sources', text: info.sources }),
   );
@@ -45,7 +70,13 @@ function pollutantRow(insights: Insights, id: (typeof POLLUTANT_IDS)[number]): H
 /** Pollutant breakdown, the health message for today's band, and the scale explained. */
 export function renderAirDetails(root: HTMLElement, insights: Insights | null): void {
   if (!insights) {
-    replaceChildren(root, el('p', { className: 'muted', text: 'Pollutant readings appear here once a place is chosen.' }));
+    replaceChildren(
+      root,
+      el('p', {
+        className: 'muted',
+        text: 'Pollutant readings appear here once a place is chosen.',
+      }),
+    );
     return;
   }
   const { reading, scale } = insights;
@@ -71,7 +102,11 @@ export function renderAirDetails(root: HTMLElement, insights: Insights | null): 
       'div',
       { className: 'pollutants' },
       el('h3', { text: 'Pollutants this hour' }),
-      el('ul', { className: 'pollutants__list' }, ...POLLUTANT_IDS.map((id) => pollutantRow(insights, id))),
+      el(
+        'ul',
+        { className: 'pollutants__list' },
+        ...POLLUTANT_IDS.map((id) => pollutantRow(insights, id)),
+      ),
     ),
     el(
       'div',
@@ -97,7 +132,10 @@ export function renderAirDetails(root: HTMLElement, insights: Insights | null): 
             el('span', { className: 'scale__range', text: `${category.min}–${category.max}` }),
             el('span', { className: 'scale__label', text: category.label }),
             here ? el('span', { className: 'scale__here', text: 'Today' }) : null,
-            el('span', { className: 'scale__meaning', text: HEALTH_GUIDANCE[category.level].meaning }),
+            el('span', {
+              className: 'scale__meaning',
+              text: HEALTH_GUIDANCE[category.level].meaning,
+            }),
           );
         }),
       ),

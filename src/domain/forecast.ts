@@ -72,7 +72,11 @@ export function findWindow(points: readonly TimedValue[], search: WindowSearch):
   return best;
 }
 
-export function meanBetween(points: readonly TimedValue[], from: number, to: number): number | null {
+export function meanBetween(
+  points: readonly TimedValue[],
+  from: number,
+  to: number,
+): number | null {
   let sum = 0;
   let count = 0;
   for (const point of points) {

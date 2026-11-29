@@ -89,6 +89,14 @@ export function carKmEquivalent(pm25G: number): number {
 }
 
 /** CO₂ (kg) saved per week by switching the engine off instead of idling `minutesPerDay`. */
-export function idlingCo2PerWeek(minutesPerDay: number, daysPerWeek = WORKING_DAYS_PER_WEEK): number {
-  return (Math.max(0, minutesPerDay) / 60) * IDLING_LITRES_PER_HOUR * PETROL_CO2_KG_PER_LITRE * daysPerWeek;
+export function idlingCo2PerWeek(
+  minutesPerDay: number,
+  daysPerWeek = WORKING_DAYS_PER_WEEK,
+): number {
+  return (
+    (Math.max(0, minutesPerDay) / 60) *
+    IDLING_LITRES_PER_HOUR *
+    PETROL_CO2_KG_PER_LITRE *
+    daysPerWeek
+  );
 }

@@ -11,12 +11,10 @@ import {
   cigarettesPerDay,
   commuteDose,
   commuteHours,
-  householdDailyDose,
   inhaledDose,
   percentReduction,
   pm25PerBreath,
 } from '../../src/domain/exposure.js';
-import { household } from '../helpers.js';
 
 describe('exposure model', () => {
   it('multiplies concentration, breathing rate, time and microenvironment', () => {
@@ -55,12 +53,6 @@ describe('exposure model', () => {
     expect(metro).toBeLessThan(commuteDose('auto_rickshaw', 10, 150));
     expect(metro).toBeLessThan(commuteDose('cycle', 10, 150));
   });
-
-  it('scales the household dose with its members', () => {
-    const small = householdDailyDose(household({ adults: 1, children: 0, elderly: 0 }), 100, 1);
-    const large = householdDailyDose(household({ adults: 2, children: 0, elderly: 0 }), 100, 1);
-    expect(large).toBeCloseTo(small * 2);
-  });
 });
 
 describe('emissions model', () => {
@@ -76,7 +68,9 @@ describe('emissions model', () => {
 
   it('saves two thirds when three people share a car', () => {
     const solo = commuteFootprint('car', 10).co2KgPerWeek;
-    expect(commuteSwapSavings('car', 'car', 10, { sharedBy: 3 }).co2KgPerWeek).toBeCloseTo((solo * 2) / 3);
+    expect(commuteSwapSavings('car', 'car', 10, { sharedBy: 3 }).co2KgPerWeek).toBeCloseTo(
+      (solo * 2) / 3,
+    );
   });
 
   it('converts open burning into an equivalent car distance', () => {

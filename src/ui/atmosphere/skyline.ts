@@ -27,9 +27,30 @@ const WIDTH = 1600;
 const HEIGHT = 320;
 
 const LAYERS: readonly LayerSpec[] = [
-  { className: 'skyline__far', seed: 7, minHeight: 110, maxHeight: 250, minWidth: 30, maxWidth: 70 },
-  { className: 'skyline__mid', seed: 19, minHeight: 70, maxHeight: 190, minWidth: 40, maxWidth: 90 },
-  { className: 'skyline__near', seed: 43, minHeight: 30, maxHeight: 120, minWidth: 50, maxWidth: 120 },
+  {
+    className: 'skyline__far',
+    seed: 7,
+    minHeight: 110,
+    maxHeight: 250,
+    minWidth: 30,
+    maxWidth: 70,
+  },
+  {
+    className: 'skyline__mid',
+    seed: 19,
+    minHeight: 70,
+    maxHeight: 190,
+    minWidth: 40,
+    maxWidth: 90,
+  },
+  {
+    className: 'skyline__near',
+    seed: 43,
+    minHeight: 30,
+    maxHeight: 120,
+    minWidth: 50,
+    maxWidth: 120,
+  },
 ];
 
 function layerPath(spec: LayerSpec): string {
@@ -45,7 +66,9 @@ function layerPath(spec: LayerSpec): string {
       // A dome or a water tank, common on Indian rooftops.
       const mid = x + width / 2;
       commands.push(`L${(mid - 10).toFixed(0)} ${top.toFixed(0)}`);
-      commands.push(`Q${mid.toFixed(0)} ${(top - 26).toFixed(0)} ${(mid + 10).toFixed(0)} ${top.toFixed(0)}`);
+      commands.push(
+        `Q${mid.toFixed(0)} ${(top - 26).toFixed(0)} ${(mid + 10).toFixed(0)} ${top.toFixed(0)}`,
+      );
     } else if (roof > 0.7) {
       commands.push(`L${(x + width * 0.7).toFixed(0)} ${top.toFixed(0)}`);
       commands.push(`L${(x + width * 0.7).toFixed(0)} ${(top - 18).toFixed(0)}`);

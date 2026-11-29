@@ -17,7 +17,11 @@ export interface PlaceInfo {
   countryCode?: string;
 }
 
-export function buildRuleContext(insights: Insights, household: Household, place: PlaceInfo): RuleContext {
+export function buildRuleContext(
+  insights: Insights,
+  household: Household,
+  place: PlaceInfo,
+): RuleContext {
   const { reading, now, timeZone, utcOffsetSeconds, pm25Points, cleanest, worst } = insights;
   const pm25Now = insights.current.pm2_5 ?? insights.pm25DailyMean ?? 0;
   const pm25Day = insights.pm25DailyMean ?? pm25Now;
@@ -50,8 +54,7 @@ export function buildRuleContext(insights: Insights, household: Household, place
     morning: { time: morningTime, pm25: valueAt(pm25Points, morningTime) },
     stagnantTonight,
     members: household.adults + household.children + household.elderly,
-    sensitive:
-      household.children > 0 || household.elderly > 0 || household.conditions.length > 0,
+    sensitive: household.children > 0 || household.elderly > 0 || household.conditions.length > 0,
     hour: (time) => formatHour(time, timeZone),
     window: (window) => formatWindow(window, timeZone),
   };

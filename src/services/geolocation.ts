@@ -18,7 +18,11 @@ const MESSAGES: Record<number, string> = {
 export function currentPosition(timeoutMs = 10_000): Promise<Coordinates> {
   return new Promise((resolve, reject) => {
     if (!('geolocation' in navigator)) {
-      reject(new GeolocationError('This browser cannot share its location. Search for your city instead.'));
+      reject(
+        new GeolocationError(
+          'This browser cannot share its location. Search for your city instead.',
+        ),
+      );
       return;
     }
     navigator.geolocation.getCurrentPosition(

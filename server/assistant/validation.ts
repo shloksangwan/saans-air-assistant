@@ -35,7 +35,10 @@ function object(value: unknown, field: string): Json {
 /** Strips control characters (which could smuggle formatting into the prompt) and limits length. */
 function text(value: unknown, field: string, max: number, { optional = false } = {}): string {
   if (typeof value !== 'string') throw new InvalidField(`${field} must be text`);
-  const cleaned = value.replace(/[\p{Cc}\p{Cf}]/gu, ' ').replace(/\s+/g, ' ').trim();
+  const cleaned = value
+    .replace(/[\p{Cc}\p{Cf}]/gu, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
   if (!optional && cleaned.length === 0) throw new InvalidField(`${field} must not be empty`);
   if (cleaned.length > max) throw new InvalidField(`${field} must be at most ${max} characters`);
   return cleaned;
@@ -82,7 +85,9 @@ function household(value: unknown): Household {
     adults: integer(raw.adults, 'household.adults', 0, max),
     children: integer(raw.children, 'household.children', 0, max),
     elderly: integer(raw.elderly, 'household.elderly', 0, max),
-    conditions: [...new Set(raw.conditions.map((c) => oneOf(HEALTH_CONDITIONS, c, 'household.conditions')))],
+    conditions: [
+      ...new Set(raw.conditions.map((c) => oneOf(HEALTH_CONDITIONS, c, 'household.conditions'))),
+    ],
     commute: oneOf(COMMUTE_MODES, raw.commute, 'household.commute'),
     commuteKm: number(raw.commuteKm, 'household.commuteKm', 0, HOUSEHOLD_LIMITS.maxCommuteKm),
     home: oneOf(HOME_TYPES, raw.home, 'household.home'),
@@ -101,7 +106,8 @@ function actions(value: unknown): AssistantAction[] {
   return value.map((item, i) => {
     const raw = object(item, `actions[${i}]`);
     const id = text(raw.id, `actions[${i}].id`, 40);
-    if (!ACTION_ID_PATTERN.test(id)) throw new InvalidField(`actions[${i}].id has an invalid format`);
+    if (!ACTION_ID_PATTERN.test(id))
+      throw new InvalidField(`actions[${i}].id has an invalid format`);
     return {
       id,
       title: text(raw.title, `actions[${i}].title`, ASSISTANT_LIMITS.maxActionTitleChars),

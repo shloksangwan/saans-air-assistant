@@ -125,7 +125,11 @@ describe('readingAt', () => {
 
   it('returns null without particulate data', () => {
     const air = syntheticAirData();
-    const values = { ...air.series.values, pm2_5: air.series.time.map(() => null), pm10: air.series.time.map(() => null) };
+    const values = {
+      ...air.series.values,
+      pm2_5: air.series.time.map(() => null),
+      pm10: air.series.time.map(() => null),
+    };
     expect(readingAt(US_EPA_SCALE, { ...air.series, values }, air.currentIndex)).toBeNull();
   });
 });

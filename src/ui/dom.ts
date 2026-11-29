@@ -37,7 +37,8 @@ export function el<K extends keyof HTMLElementTagNameMap>(
   if (props.className) element.className = props.className;
   if (props.text !== undefined) element.textContent = props.text;
   applyAttrs(element, props.attrs);
-  for (const [name, value] of Object.entries(props.style ?? {})) element.style.setProperty(name, value);
+  for (const [name, value] of Object.entries(props.style ?? {}))
+    element.style.setProperty(name, value);
   for (const [event, handler] of Object.entries(props.on ?? {})) {
     element.addEventListener(event, handler as EventListener);
   }

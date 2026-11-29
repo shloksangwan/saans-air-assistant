@@ -34,7 +34,10 @@ describe('Open-Meteo air quality', () => {
   });
 
   it('produces insights from real data', () => {
-    const insights = deriveInsights({ ...parsed, weather: parseWeather(loadFixture('delhi-weather.json')) }, 'in');
+    const insights = deriveInsights(
+      { ...parsed, weather: parseWeather(loadFixture('delhi-weather.json')) },
+      'in',
+    );
     expect(insights).not.toBeNull();
     expect(insights!.reading.aqi).toBeGreaterThan(0);
     expect(insights!.aqiPoints.some((p) => p.value !== null)).toBe(true);
@@ -88,7 +91,12 @@ describe('geocoding', () => {
 
   it('parses a real response', () => {
     const places = parseSearchResults(loadFixture('pune-geocoding.json'));
-    expect(places[0]).toMatchObject({ name: 'Pune', countryCode: 'IN', region: 'Maharashtra', source: 'search' });
+    expect(places[0]).toMatchObject({
+      name: 'Pune',
+      countryCode: 'IN',
+      region: 'Maharashtra',
+      source: 'search',
+    });
     expect(describePlace(places[0]!)).toBe('Pune, Maharashtra, India');
   });
 
@@ -140,12 +148,16 @@ describe('AsyncTtlCache', () => {
 describe('fetchJson', () => {
   it('wraps HTTP errors', async () => {
     const fetchImpl = vi.fn(async () => new Response('nope', { status: 503 }));
-    await expect(fetchJson('https://example.test', { fetchImpl })).rejects.toBeInstanceOf(HttpError);
+    await expect(fetchJson('https://example.test', { fetchImpl })).rejects.toBeInstanceOf(
+      HttpError,
+    );
   });
 
   it('wraps invalid JSON', async () => {
     const fetchImpl = vi.fn(async () => new Response('<html>', { status: 200 }));
-    await expect(fetchJson('https://example.test', { fetchImpl })).rejects.toThrow('not valid JSON');
+    await expect(fetchJson('https://example.test', { fetchImpl })).rejects.toThrow(
+      'not valid JSON',
+    );
   });
 
   it('returns parsed JSON', async () => {

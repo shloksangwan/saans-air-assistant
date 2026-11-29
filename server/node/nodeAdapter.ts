@@ -20,21 +20,24 @@ async function readJsonBody(request: RequestWithBody): Promise<unknown> {
     return typeof request.body === 'string' ? parseJson(request.body) : request.body;
   }
   const declared = Number(request.headers['content-length'] ?? 0);
-  if (declared > ASSISTANT_LIMITS.maxBodyBytes) throw new BodyError(413, 'Request body is too large.');
+  if (declared > ASSISTANT_LIMITS.maxBodyBytes)
+    throw new BodyError(413, 'Request body is too large.');
 
   const chunks: Buffer[] = [];
   let size = 0;
   for await (const chunk of request) {
     const buffer = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk as string);
     size += buffer.length;
-    if (size > ASSISTANT_LIMITS.maxBodyBytes) throw new BodyError(413, 'Request body is too large.');
+    if (size > ASSISTANT_LIMITS.maxBodyBytes)
+      throw new BodyError(413, 'Request body is too large.');
     chunks.push(buffer);
   }
   return parseJson(Buffer.concat(chunks).toString('utf8'));
 }
 
 function parseJson(text: string): unknown {
-  if (text.length > ASSISTANT_LIMITS.maxBodyBytes) throw new BodyError(413, 'Request body is too large.');
+  if (text.length > ASSISTANT_LIMITS.maxBodyBytes)
+    throw new BodyError(413, 'Request body is too large.');
   try {
     return JSON.parse(text) as unknown;
   } catch {
@@ -49,7 +52,12 @@ export function clientIdOf(request: IncomingMessage): string {
   return first || request.socket.remoteAddress || 'unknown';
 }
 
-function send(response: ServerResponse, status: number, headers: Record<string, string>, body: unknown): void {
+function send(
+  response: ServerResponse,
+  status: number,
+  headers: Record<string, string>,
+  body: unknown,
+): void {
   response.writeHead(status, { ...API_HEADERS, ...headers });
   response.end(JSON.stringify(body));
 }

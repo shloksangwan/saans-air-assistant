@@ -292,7 +292,8 @@ describe('handleAssistantRequest', () => {
 });
 
 describe('describeKeyProblem', () => {
-  const valid = 'AIzaSyA1b2C3d4E5f6G7h8I9j0K1l2M3n4O5p6Q';
+  // Made up for these tests; deliberately not shaped like a real Google API key.
+  const valid = 'fake-gemini-api-key-for-unit-tests-0001';
 
   it('accepts a well-formed key', () => {
     expect(describeKeyProblem(valid)).toBeNull();

@@ -34,7 +34,9 @@ const KEY_LENGTH = { min: 20, max: 512 } as const;
  * else cannot be sent in an HTTP header.
  */
 export function describeKeyProblem(key: string): string | null {
-  if (/GEMINI_API_KEY|=/.test(key)) return 'includes the variable name; paste only the key itself';
+  if (/GEMINI_API_KEY/.test(key)) return 'includes the variable name; paste only the key itself';
+  if (key.includes('='))
+    return 'contains "=", so it is probably a line of code rather than the key';
   if (/\s/.test(key)) return 'contains a space or line break';
   if (/["'`]/.test(key)) return 'contains quotation marks';
   if (/[^\x21-\x7e]/.test(key))

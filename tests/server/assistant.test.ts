@@ -265,6 +265,7 @@ describe('describeKeyProblem', () => {
 
   it.each([
     [`GEMINI_API_KEY=${valid}`, 'variable name'],
+    [`key=${valid}`, 'line of code'],
     [`${valid.slice(0, 10)} ${valid.slice(10)}`, 'space'],
     [`"${valid}"`, 'quotation'],
     [`${valid}\u200b`, 'special characters'],

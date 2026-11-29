@@ -145,7 +145,7 @@ All impact figures are estimates for comparing choices, not measurements. Each c
 
 **Testing**
 
-- 143 Vitest tests across 7 suites.
+- 145 Vitest tests across 7 suites.
   - AQI breakpoints on both scales, including unit conversions, truncation, caps and band coverage.
   - Averaging rules and forecast windows (including gaps and eligibility), trend, day ranges and stagnant air.
   - The exposure and emissions models, and plan building (ids, limits, ordering, non-negative impact, personalisation).

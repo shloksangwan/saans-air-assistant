@@ -26,8 +26,24 @@ export interface GeminiRequest {
 }
 
 const MODEL_PATTERN = /^[a-z0-9.-]{3,60}$/;
-/** API keys are printable ASCII with no spaces; anything else cannot travel in a header. */
-const API_KEY_PATTERN = /^[\x21-\x7e]{8,200}$/;
+const KEY_LENGTH = { min: 20, max: 512 } as const;
+
+/**
+ * Explains what is wrong with a configured key, without revealing any of it, or
+ * returns null if it looks usable. Keys are printable ASCII with no spaces; anything
+ * else cannot be sent in an HTTP header.
+ */
+export function describeKeyProblem(key: string): string | null {
+  if (/GEMINI_API_KEY|=/.test(key)) return 'includes the variable name; paste only the key itself';
+  if (/\s/.test(key)) return 'contains a space or line break';
+  if (/["'`]/.test(key)) return 'contains quotation marks';
+  if (/[^\x21-\x7e]/.test(key))
+    return 'contains special characters, often from copying formatted text';
+  if (key.length < KEY_LENGTH.min) return `is only ${key.length} characters long`;
+  if (key.length > KEY_LENGTH.max)
+    return `is ${key.length} characters long, so it probably includes extra text`;
+  return null;
+}
 
 /**
  * Names the kind of network failure without its message, which can echo header
@@ -44,11 +60,8 @@ function describeFailure(error: unknown): string {
 export async function generateJson(request: GeminiRequest): Promise<unknown> {
   const { apiKey, model, systemInstruction, prompt, responseSchema, timeoutMs } = request;
   if (!MODEL_PATTERN.test(model)) throw new GeminiError('Invalid model name.');
-  if (!API_KEY_PATTERN.test(apiKey)) {
-    throw new GeminiError(
-      'GEMINI_API_KEY has spaces, quotes or other characters a key cannot contain. Paste the key again on its own.',
-    );
-  }
+  const keyProblem = describeKeyProblem(apiKey);
+  if (keyProblem) throw new GeminiError(`GEMINI_API_KEY ${keyProblem}.`);
   const fetchImpl = request.fetchImpl ?? fetch;
 
   let response: Response;

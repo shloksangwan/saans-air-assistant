@@ -6,6 +6,7 @@ import {
   handleAssistantRequest,
   type AssistantDeps,
 } from '../../server/assistant/handler.js';
+import { describeKeyProblem } from '../../server/assistant/gemini.js';
 import { SlidingWindowRateLimiter, TtlCache } from '../../server/assistant/limits.js';
 import { parseAnswer, parseBriefing } from '../../server/assistant/output.js';
 import { buildUserPrompt } from '../../server/assistant/prompt.js';
@@ -50,7 +51,7 @@ function geminiReply(payload: unknown, status = 200) {
 
 function deps(overrides: Partial<AssistantDeps> = {}): AssistantDeps {
   return {
-    ...createAssistantDeps({ GEMINI_API_KEY: 'test-key' }),
+    ...createAssistantDeps({ GEMINI_API_KEY: 'test-key-0123456789abcdef' }),
     log: () => undefined,
     ...overrides,
   };
@@ -199,8 +200,10 @@ describe('handleAssistantRequest', () => {
       deps({ fetchImpl }),
     );
     const [url, init] = fetchImpl.mock.calls[0] as unknown as [string, RequestInit];
-    expect(url).not.toContain('test-key');
-    expect((init.headers as Record<string, string>)['x-goog-api-key']).toBe('test-key');
+    expect(url).not.toContain('test-key-0123456789abcdef');
+    expect((init.headers as Record<string, string>)['x-goog-api-key']).toBe(
+      'test-key-0123456789abcdef',
+    );
   });
 
   it('rejects a malformed key before sending it anywhere', async () => {
@@ -218,12 +221,14 @@ describe('handleAssistantRequest', () => {
   it('logs the kind of network failure without the key', async () => {
     const log = vi.fn();
     const fetchImpl = vi.fn(async () => {
-      throw new TypeError('Headers.append: "test-key" is an invalid header value.');
+      throw new TypeError(
+        'Headers.append: "test-key-0123456789abcdef" is an invalid header value.',
+      );
     });
     await handleAssistantRequest(briefingRequest, deps({ fetchImpl, log }));
     const message = String(log.mock.calls[0]?.[0]);
     expect(message).toContain('TypeError');
-    expect(message).not.toContain('test-key');
+    expect(message).not.toContain('test-key-0123456789abcdef');
   });
 
   it('maps upstream failures to 502', async () => {
@@ -248,6 +253,27 @@ describe('handleAssistantRequest', () => {
     for (let i = 0; i < 3; i += 1)
       statuses.push((await handleAssistantRequest(briefingRequest, limited)).status);
     expect(statuses).toEqual([503, 503, 429]);
+  });
+});
+
+describe('describeKeyProblem', () => {
+  const valid = 'AIzaSyA1b2C3d4E5f6G7h8I9j0K1l2M3n4O5p6Q';
+
+  it('accepts a well-formed key', () => {
+    expect(describeKeyProblem(valid)).toBeNull();
+  });
+
+  it.each([
+    [`GEMINI_API_KEY=${valid}`, 'variable name'],
+    [`${valid.slice(0, 10)} ${valid.slice(10)}`, 'space'],
+    [`"${valid}"`, 'quotation'],
+    [`${valid}\u200b`, 'special characters'],
+    ['AIzaShort', '9 characters'],
+    ['A'.repeat(600), '600 characters'],
+  ])('explains a bad key (%#) without echoing it', (key, reason) => {
+    const problem = describeKeyProblem(key) ?? '';
+    expect(problem).toContain(reason);
+    expect(problem).not.toContain(valid.slice(4, 14));
   });
 });
 

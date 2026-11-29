@@ -5,7 +5,7 @@
 _Saans_ (साँस) is Hindi for "breath". Open the page and the sky behind it is today's air: clear and bright when the air is clean, then hazier, browner and darker as pollution rises, until the far buildings of the skyline disappear the way they do from a Delhi balcony in November.
 
 - **Live demo:** https://saans-air-assistant-rouge.vercel.app
-- **Demo video:** _add after recording_
+- **Demo video:** https://youtu.be/cemIzMWYz2s
 
 ---
 

@@ -6,6 +6,7 @@ import { handleNodeRequest } from '../server/node/nodeAdapter.js';
 const deps = createAssistantDeps({
   GEMINI_API_KEY: process.env.GEMINI_API_KEY,
   GEMINI_MODEL: process.env.GEMINI_MODEL,
+  GEMINI_FALLBACK_MODEL: process.env.GEMINI_FALLBACK_MODEL,
 });
 
 export default function handler(request: IncomingMessage, response: ServerResponse): Promise<void> {

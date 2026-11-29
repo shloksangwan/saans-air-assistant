@@ -5,10 +5,15 @@
 
 export const GEMINI_ENDPOINT = 'https://generativelanguage.googleapis.com/v1beta/models';
 
+/** Upstream statuses that mean "try again shortly", typically an overloaded model. */
+const RETRYABLE_STATUSES = new Set([429, 500, 502, 503, 504]);
+
 export class GeminiError extends Error {
   constructor(
     message: string,
     readonly status: number | null = null,
+    /** True when another attempt (for example with a lighter model) may succeed. */
+    readonly retryable = false,
   ) {
     super(message);
     this.name = 'GeminiError';
@@ -84,11 +89,15 @@ export async function generateJson(request: GeminiRequest): Promise<unknown> {
       }),
     });
   } catch (error) {
-    throw new GeminiError(`Could not reach Gemini (${describeFailure(error)}).`);
+    throw new GeminiError(`Could not reach Gemini (${describeFailure(error)}).`, null, true);
   }
 
   if (!response.ok)
-    throw new GeminiError(`Gemini answered with status ${response.status}.`, response.status);
+    throw new GeminiError(
+      `Gemini answered with status ${response.status}.`,
+      response.status,
+      RETRYABLE_STATUSES.has(response.status),
+    );
 
   const body = (await response.json().catch(() => null)) as {
     candidates?: { content?: { parts?: { text?: unknown }[] }; finishReason?: string }[];

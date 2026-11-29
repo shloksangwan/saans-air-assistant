@@ -14,6 +14,7 @@ function assistantApi(env: Record<string, string>): Plugin {
   const deps = createAssistantDeps({
     GEMINI_API_KEY: env.GEMINI_API_KEY,
     GEMINI_MODEL: env.GEMINI_MODEL,
+    GEMINI_FALLBACK_MODEL: env.GEMINI_FALLBACK_MODEL,
   });
   const middleware: Connect.NextHandleFunction = (request, response) => {
     void handleNodeRequest(request, response, deps);

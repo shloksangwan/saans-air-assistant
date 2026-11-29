@@ -239,6 +239,41 @@ describe('handleAssistantRequest', () => {
     expect(result.status).toBe(502);
   });
 
+  it('retries once with the lighter model when the main one is overloaded', async () => {
+    const overloaded = geminiReply({}, 503);
+    const ok = geminiReply({ answer: 'Stay in until 2 pm.' });
+    const fetchImpl = vi.fn((url: string) =>
+      url.includes('gemini-flash-lite-latest') ? ok() : overloaded(),
+    );
+    const result = await handleAssistantRequest(
+      { ...briefingRequest, body: { mode: 'ask', context, question: 'Can I go out?' } },
+      deps({ fetchImpl: fetchImpl as unknown as typeof fetch }),
+    );
+    expect(result.status).toBe(200);
+    expect(fetchImpl).toHaveBeenCalledTimes(2);
+    expect(String(fetchImpl.mock.calls[0]?.[0])).toContain('/gemini-flash-latest:');
+    expect(String(fetchImpl.mock.calls[1]?.[0])).toContain('/gemini-flash-lite-latest:');
+    expect(result.body).toMatchObject({ source: 'gemini', model: 'gemini-flash-lite-latest' });
+  });
+
+  it('does not retry an error another model would repeat', async () => {
+    const fetchImpl = geminiReply({}, 400);
+    const result = await handleAssistantRequest(briefingRequest, deps({ fetchImpl }));
+    expect(result.status).toBe(502);
+    expect(fetchImpl).toHaveBeenCalledTimes(1);
+  });
+
+  it('makes a single attempt when the fallback is the same model', async () => {
+    const fetchImpl = geminiReply({}, 503);
+    const env = {
+      GEMINI_API_KEY: 'test-key-0123456789abcdef',
+      GEMINI_MODEL: 'gemini-flash-lite-latest',
+    };
+    const result = await handleAssistantRequest(briefingRequest, deps({ env, fetchImpl }));
+    expect(result.status).toBe(502);
+    expect(fetchImpl).toHaveBeenCalledTimes(1);
+  });
+
   it('maps unusable model output to 502', async () => {
     const result = await handleAssistantRequest(
       briefingRequest,

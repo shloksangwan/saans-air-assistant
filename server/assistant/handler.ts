@@ -12,10 +12,15 @@ import { SYSTEM_INSTRUCTION, buildUserPrompt, schemaFor } from './prompt.js';
 import { validateAssistantRequest } from './validation.js';
 
 export const DEFAULT_MODEL = 'gemini-flash-latest';
+/** Lighter model tried once when the main one is overloaded or too slow. */
+export const FALLBACK_MODEL = 'gemini-flash-lite-latest';
+/** Per attempt, so the main and fallback attempts fit inside the browser's 20 s wait. */
+const ATTEMPT_TIMEOUT_MS = 9_000;
 
 export interface AssistantEnv {
   GEMINI_API_KEY?: string;
   GEMINI_MODEL?: string;
+  GEMINI_FALLBACK_MODEL?: string;
 }
 
 export interface AssistantDeps {
@@ -102,34 +107,43 @@ export async function handleAssistantRequest(
   const cached = deps.cache.get(key, deps.now());
   if (cached) return { status: 200, headers: { 'X-Cache': 'HIT' }, body: cached };
 
-  try {
-    const raw = await generateJson({
-      apiKey,
-      model,
-      systemInstruction: SYSTEM_INSTRUCTION,
-      prompt: buildUserPrompt(assistantRequest),
-      responseSchema: schemaFor(assistantRequest),
-      timeoutMs: deps.timeoutMs ?? 15_000,
-      ...(deps.fetchImpl ? { fetchImpl: deps.fetchImpl } : {}),
-    });
-
-    let body: AssistantResponse | null = null;
-    if (assistantRequest.mode === 'briefing') {
-      const allowedIds = new Set(assistantRequest.context.actions.map((action) => action.id));
-      const briefing = parseBriefing(raw, allowedIds);
-      if (briefing) body = { source: 'gemini', model, mode: 'briefing', briefing };
-    } else {
-      const answer = parseAnswer(raw);
-      if (answer) body = { source: 'gemini', model, mode: 'ask', answer };
+  const fallback = deps.env.GEMINI_FALLBACK_MODEL?.trim() || FALLBACK_MODEL;
+  const models = fallback === model ? [model] : [model, fallback];
+  let raw: unknown;
+  let usedModel = model;
+  for (const [index, candidate] of models.entries()) {
+    try {
+      raw = await generateJson({
+        apiKey,
+        model: candidate,
+        systemInstruction: SYSTEM_INSTRUCTION,
+        prompt: buildUserPrompt(assistantRequest),
+        responseSchema: schemaFor(assistantRequest),
+        timeoutMs: deps.timeoutMs ?? ATTEMPT_TIMEOUT_MS,
+        ...(deps.fetchImpl ? { fetchImpl: deps.fetchImpl } : {}),
+      });
+      usedModel = candidate;
+      break;
+    } catch (error) {
+      if (!(error instanceof GeminiError)) throw error;
+      const canRetry = error.retryable && index < models.length - 1;
+      deps.log?.(canRetry ? `${error.message} Retrying with ${models[index + 1]}.` : error.message);
+      if (!canRetry)
+        return fail(502, 'upstream_error', 'The language model is unavailable right now.');
     }
-    if (!body)
-      return fail(502, 'upstream_error', 'The language model returned an unusable answer.');
-
-    deps.cache.set(key, body, deps.now());
-    return { status: 200, headers: { 'X-Cache': 'MISS' }, body };
-  } catch (error) {
-    if (!(error instanceof GeminiError)) throw error;
-    deps.log?.(error.message);
-    return fail(502, 'upstream_error', 'The language model is unavailable right now.');
   }
+
+  let body: AssistantResponse | null = null;
+  if (assistantRequest.mode === 'briefing') {
+    const allowedIds = new Set(assistantRequest.context.actions.map((action) => action.id));
+    const briefing = parseBriefing(raw, allowedIds);
+    if (briefing) body = { source: 'gemini', model: usedModel, mode: 'briefing', briefing };
+  } else {
+    const answer = parseAnswer(raw);
+    if (answer) body = { source: 'gemini', model: usedModel, mode: 'ask', answer };
+  }
+  if (!body) return fail(502, 'upstream_error', 'The language model returned an unusable answer.');
+
+  deps.cache.set(key, body, deps.now());
+  return { status: 200, headers: { 'X-Cache': 'MISS' }, body };
 }

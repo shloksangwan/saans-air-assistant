@@ -65,7 +65,7 @@ flowchart LR
 2. **AQI engine** (`src/domain/aqi`). Each pollutant is converted to the scale's units (µg/m³ to ppb/ppm at 25 °C for the US scale), averaged over its official window and run through the breakpoint formula `I = (Ihi − Ilo)/(Chi − Clo) × (C − Clo) + Ilo`. The AQI is the highest sub-index. Both tables are plain data.
 3. **Insights** (`src/domain/insights.ts`, `forecast.ts`). An hourly index, computed from each hour's own concentrations, shows the daily cycle that 24-hour averages hide. An O(n) sliding window finds the cleanest and worst two-hour blocks in the next 24 waking hours. The trend compares the next 24 hours with the last 24. Stagnant air means a boundary layer under 300 m with wind under 6 km/h: the inversion that traps winter smog.
 4. **Rule engine** (`src/domain/recommendations`). 24 small, pure rules each return an action or nothing: 9 for the day's routine, 8 for indoor air, 7 for lower-emission choices. Each action carries a title, reasons, an audience, a time, a priority and a quantified impact from the exposure and emissions models. The engine keeps the top actions per section and orders the routine by time.
-5. **GenAI layer** (`server/assistant`). The browser sends structured facts (AQI, windows, household profile, action ids and impact headlines), never a prompt. The server builds the prompt, asks Gemini for JSON against a response schema, and validates the reply. Only known action ids survive, text is length-limited, and markdown is stripped. The model ranks the actions, writes the briefing, adds up to three tips and answers questions. It is told to use only numbers present in the facts. Without a key, or if the call fails, the browser uses the rule engine's own headline, summary, ranking and keyword-matched answers, so the app is fully usable offline from the model.
+5. **GenAI layer** (`server/assistant`). The browser sends structured facts (AQI, windows, household profile, action ids and impact headlines), never a prompt. The server builds the prompt, asks Gemini for JSON against a response schema, and validates the reply. Only known action ids survive, text is length-limited, and markdown is stripped. The model ranks the actions, writes the briefing, adds up to three tips and answers questions. It is told to use only numbers present in the facts. If the main model is overloaded (429 or 5xx) or slow, the server retries once with a lighter one (`gemini-flash-lite-latest`). Without a key, or if both attempts fail, the browser uses the rule engine's own headline, summary, ranking and keyword-matched answers, so the app is fully usable offline from the model.
 6. **Atmosphere** (`src/domain/atmosphere.ts`, `src/ui/atmosphere`). One severity value from 0 to 1 sets the palette for the band. It also sets haze opacity, particle density and speed, skyline visibility (far buildings fade first), the sun's glow and the AQI numeral's weight and width. These are written to CSS custom properties registered with `@property`, so the browser eases the whole page into the new light. Particles run on a canvas from one `Float32Array`, pause off-screen or in hidden tabs, and are drawn once, without motion, under `prefers-reduced-motion`.
 
 ## Assumptions
@@ -145,7 +145,7 @@ All impact figures are estimates for comparing choices, not measurements. Each c
 
 **Testing**
 
-- 153 Vitest tests across 7 suites.
+- 156 Vitest tests across 7 suites.
   - AQI breakpoints on both scales, including unit conversions, truncation, caps and band coverage.
   - Averaging rules and forecast windows (including gaps and eligibility), trend, day ranges and stagnant air.
   - The exposure and emissions models, and plan building (ids, limits, ordering, non-negative impact, personalisation).
@@ -191,7 +191,7 @@ pnpm coverage
 
 ## Deploy
 
-The repository is ready for Vercel. Import it, keep the detected Vite settings, and add `GEMINI_API_KEY` (and optionally `GEMINI_MODEL`, default `gemini-flash-latest`) as environment variables. `api/assistant.ts` becomes the serverless function and `vercel.json` applies the security headers. Any static host also works for the site alone: the assistant then runs on its rule engine.
+The repository is ready for Vercel. Import it, keep the detected Vite settings, and add `GEMINI_API_KEY` (and optionally `GEMINI_MODEL`, default `gemini-flash-latest`, and `GEMINI_FALLBACK_MODEL`, default `gemini-flash-lite-latest`) as environment variables. `api/assistant.ts` becomes the serverless function and `vercel.json` applies the security headers. Any static host also works for the site alone: the assistant then runs on its rule engine.
 
 ## Project structure
 

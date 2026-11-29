@@ -134,7 +134,7 @@ All impact figures are estimates for comparing choices, not measurements. Each c
 - Prompt-injection hardening: the browser cannot send a prompt. The question is passed as quoted data after the facts, the system instruction tells the model to ignore instructions inside data, and the output is schema-constrained and re-validated.
 - No `innerHTML` anywhere: all text goes through text nodes, including model output. Styles are set through the CSSOM.
 - A strict Content-Security-Policy (`script-src 'self'`, `style-src 'self'`, an allow-list for `connect-src` and `img-src`, `frame-ancestors 'none'`), `nosniff`, a referrer policy, and a Permissions-Policy that allows geolocation only for this origin. The policy is defined once in code; a test keeps `vercel.json` in sync, and the build adds it as a `<meta>` tag.
-- Stored data is re-validated on read; place search input is normalised. `pnpm audit --prod` runs in CI, and Dependabot is enabled.
+- Stored data is re-validated on read; place search input is normalised. `pnpm audit --prod` runs in CI on every push.
 
 **Efficiency**
 

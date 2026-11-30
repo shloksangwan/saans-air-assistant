@@ -1,4 +1,5 @@
 import type { PollutantId, ScaleId } from '../../../shared/assistant.js';
+import { truncateTo } from '../math.js';
 
 /**
  * Official AQI breakpoint tables.
@@ -258,11 +259,6 @@ export const SCALES: Readonly<Record<ScaleId, AqiScale>> = {
   in: INDIA_NAQI_SCALE,
 };
 
-function truncate(value: number, decimals: number): number {
-  const factor = 10 ** decimals;
-  return Math.floor(value * factor + 1e-9) / factor;
-}
-
 /**
  * Sub-index for one pollutant: I = (Ihi − Ilo) / (Chi − Clo) × (C − Clo) + Ilo.
  * Returns null for missing or negative concentrations; values above the table are
@@ -273,7 +269,7 @@ export function subIndex(rule: PollutantRule, concentrationUgm3: number | null):
     return null;
   }
   const converted = rule.fromMicrograms(concentrationUgm3);
-  const c = rule.truncateTo === undefined ? converted : truncate(converted, rule.truncateTo);
+  const c = rule.truncateTo === undefined ? converted : truncateTo(converted, rule.truncateTo);
   const last = rule.breakpoints[rule.breakpoints.length - 1];
   if (!last) return null;
   if (c > last.cHigh) return last.iHigh;

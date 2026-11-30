@@ -4,19 +4,16 @@ import {
   type AssistantContext,
 } from '../../../shared/assistant.js';
 import type { Household } from '../../../shared/household.js';
+import { clipText } from '../../../shared/text.js';
 import { formatClock, formatWindow } from '../format.js';
+import { roundTo } from '../math.js';
 import type { Insights } from '../insights.js';
 import { allActions } from '../recommendations/engine.js';
 import type { Action, Plan } from '../recommendations/types.js';
 
-function clip(text: string, max: number): string {
-  return text.length <= max ? text : `${text.slice(0, max - 1)}…`;
-}
-
+/** Rounds a reading for the prompt; missing or invalid values stay null. */
 function round(value: number | null, digits = 0): number | null {
-  if (value === null || !Number.isFinite(value)) return null;
-  const factor = 10 ** digits;
-  return Math.round(value * factor) / factor;
+  return value === null || !Number.isFinite(value) ? null : roundTo(value, digits);
 }
 
 /** Packs the facts the language model may use into the shared request contract. */
@@ -28,10 +25,10 @@ export function toAssistantContext(
 ): AssistantContext {
   const { reading, timeZone } = insights;
   return {
-    place: clip(placeLabel, ASSISTANT_LIMITS.maxPlaceChars),
+    place: clipText(placeLabel, ASSISTANT_LIMITS.maxPlaceChars),
     scale: insights.scale.id,
     aqi: reading.aqi,
-    category: clip(reading.category.label, ASSISTANT_LIMITS.maxLabelChars),
+    category: clipText(reading.category.label, ASSISTANT_LIMITS.maxLabelChars),
     dominantPollutant: reading.dominant,
     pm25: round(insights.pm25DailyMean),
     cigarettesPerDay: round(insights.cigarettes, 1),
@@ -47,8 +44,8 @@ export function toAssistantContext(
       .slice(0, ASSISTANT_LIMITS.maxActions)
       .map((action) => ({
         id: action.id,
-        title: clip(action.title, ASSISTANT_LIMITS.maxActionTitleChars),
-        impact: clip(action.impact.headline, ASSISTANT_LIMITS.maxActionImpactChars),
+        title: clipText(action.title, ASSISTANT_LIMITS.maxActionTitleChars),
+        impact: clipText(action.impact.headline, ASSISTANT_LIMITS.maxActionImpactChars),
       })),
   };
 }

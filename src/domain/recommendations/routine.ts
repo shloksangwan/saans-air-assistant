@@ -6,11 +6,11 @@ import {
   inhaledDose,
   percentReduction,
 } from '../exposure.js';
-import { HOUR } from '../forecast.js';
+import { HOUR, type TimeWindow } from '../forecast.js';
 import { formatAmount, formatPercent } from '../format.js';
 import { COMMUTE_PHRASES } from '../labels.js';
 import { nextLocalHour } from './context.js';
-import type { Action, Rule } from './types.js';
+import type { Action, Rule, RuleContext } from './types.js';
 
 /** A 45-minute walk, run or yoga session. */
 const WORKOUT_HOURS = 0.75;
@@ -24,74 +24,75 @@ function routine(action: Omit<Action, 'kind'>): Action {
   return { kind: 'routine', ...action };
 }
 
-/** Moves or replaces outdoor exercise depending on how bad the air is. */
-export const exerciseRule: Rule = (ctx) => {
-  if (!ctx.household.outdoorExercise) return null;
+/** A cleaner window must cut PM2.5 by at least this much to be worth moving a workout. */
+const WORTH_MOVING = 0.85;
+
+function exerciseOk(ctx: RuleContext): Action {
+  return routine({
+    id: 'routine-exercise-ok',
+    title: 'Keep your outdoor workout',
+    detail: `The air is ${ctx.categoryLabel.toLowerCase()} today, so a walk or run outside is fine.`,
+    time: ctx.morning.time,
+    timeLabel: ctx.hour(ctx.morning.time),
+    impact: {
+      kind: 'health',
+      headline: 'No change needed today',
+      basis: `AQI ${ctx.aqi} is within the acceptable range.`,
+    },
+    priority: 25,
+  });
+}
+
+function exerciseMoved(ctx: RuleContext, window: TimeWindow, laterPm25: number): Action {
   const morningPm25 = ctx.morning.pm25 ?? ctx.pm25Now;
-  const outdoorDose = inhaledDose(morningPm25, 'moderate', WORKOUT_HOURS);
+  const before = inhaledDose(morningPm25, 'moderate', WORKOUT_HOURS);
+  const after = inhaledDose(laterPm25, 'moderate', WORKOUT_HOURS);
+  const morning = ctx.hour(ctx.morning.time);
+  return routine({
+    id: 'routine-exercise-move',
+    title: `Move your workout from ${morning} to ${ctx.window(window)}`,
+    detail: `Cold mornings trap smog low over the city. Around ${ctx.window(window)} PM2.5 is forecast near ${formatAmount(laterPm25)} µg/m³, against ${formatAmount(morningPm25)} at ${morning}.`,
+    time: window.start,
+    timeLabel: ctx.window(window),
+    impact: {
+      kind: 'exposure',
+      headline: `${formatPercent(percentReduction(before, after))} less PM2.5 inhaled on the workout`,
+      basis: `45 minutes of brisk exercise moves about 1.2 m³ of air through your lungs: ${formatAmount(before)} µg at ${morning} against ${formatAmount(after)} µg later.`,
+      avoidedUg: before - after,
+    },
+    priority: 60 + ctx.level * 5,
+  });
+}
 
-  if (ctx.level <= 1) {
-    return routine({
-      id: 'routine-exercise-ok',
-      title: 'Keep your outdoor workout',
-      detail: `The air is ${ctx.categoryLabel.toLowerCase()} today, so a walk or run outside is fine.`,
-      time: ctx.morning.time,
-      timeLabel: ctx.hour(ctx.morning.time),
-      impact: {
-        kind: 'health',
-        headline: 'No change needed today',
-        basis: `AQI ${ctx.aqi} is within the acceptable range.`,
-      },
-      priority: 25,
-    });
-  }
+function exerciseEased(ctx: RuleContext): Action {
+  const pm25 = ctx.morning.pm25 ?? ctx.pm25Now;
+  const brisk = inhaledDose(pm25, 'moderate', WORKOUT_HOURS);
+  const easy = inhaledDose(pm25, 'light', WORKOUT_HOURS);
+  return routine({
+    id: 'routine-exercise-ease',
+    title: 'Keep today’s workout easy: a walk, not a run',
+    detail:
+      'The air stays similar all day, so timing will not help much. Lower intensity means slower, shallower breaths and fewer particles reaching the lungs.',
+    time: ctx.morning.time,
+    timeLabel: ctx.hour(ctx.morning.time),
+    impact: {
+      kind: 'exposure',
+      headline: `${formatPercent(percentReduction(brisk, easy))} less PM2.5 inhaled on the workout`,
+      basis: `Brisk exercise moves about 1.6 m³ of air an hour, an easy walk about 0.7 m³: ${formatAmount(brisk)} µg against ${formatAmount(easy)} µg.`,
+      avoidedUg: brisk - easy,
+    },
+    priority: 55 + ctx.level * 5,
+  });
+}
 
-  const tooDirty = ctx.level >= 4 || (ctx.level === 3 && ctx.sensitive);
-  const cleanerLater =
-    ctx.cleanest !== null && ctx.cleanestPm25 !== null && ctx.cleanestPm25 < morningPm25 * 0.85;
-
-  if (!tooDirty && cleanerLater && ctx.cleanest && ctx.cleanestPm25 !== null) {
-    const laterDose = inhaledDose(ctx.cleanestPm25, 'moderate', WORKOUT_HOURS);
-    const cut = percentReduction(outdoorDose, laterDose);
-    return routine({
-      id: 'routine-exercise-move',
-      title: `Move your workout from ${ctx.hour(ctx.morning.time)} to ${ctx.window(ctx.cleanest)}`,
-      detail: `Cold mornings trap smog low over the city. Around ${ctx.window(ctx.cleanest)} PM2.5 is forecast near ${formatAmount(ctx.cleanestPm25)} µg/m³, against ${formatAmount(morningPm25)} at ${ctx.hour(ctx.morning.time)}.`,
-      time: ctx.cleanest.start,
-      timeLabel: ctx.window(ctx.cleanest),
-      impact: {
-        kind: 'exposure',
-        headline: `${formatPercent(cut)} less PM2.5 inhaled on the workout`,
-        basis: `45 minutes of brisk exercise moves about 1.2 m³ of air through your lungs: ${formatAmount(outdoorDose)} µg at ${ctx.hour(ctx.morning.time)} against ${formatAmount(laterDose)} µg later.`,
-        avoidedUg: outdoorDose - laterDose,
-      },
-      priority: 60 + ctx.level * 5,
-    });
-  }
-
-  if (!tooDirty) {
-    const easyDose = inhaledDose(morningPm25, 'light', WORKOUT_HOURS);
-    return routine({
-      id: 'routine-exercise-ease',
-      title: 'Keep today’s workout easy: a walk, not a run',
-      detail:
-        'The air stays similar all day, so timing will not help much. Lower intensity means slower, shallower breaths and fewer particles reaching the lungs.',
-      time: ctx.morning.time,
-      timeLabel: ctx.hour(ctx.morning.time),
-      impact: {
-        kind: 'exposure',
-        headline: `${formatPercent(percentReduction(outdoorDose, easyDose))} less PM2.5 inhaled on the workout`,
-        basis: `Brisk exercise moves about 1.6 m³ of air an hour, an easy walk about 0.7 m³: ${formatAmount(outdoorDose)} µg against ${formatAmount(easyDose)} µg.`,
-        avoidedUg: outdoorDose - easyDose,
-      },
-      priority: 55 + ctx.level * 5,
-    });
-  }
-
-  const indoorFactor = ctx.household.hasPurifier
+function exerciseIndoors(ctx: RuleContext): Action {
+  const pm25 = ctx.morning.pm25 ?? ctx.pm25Now;
+  const { hasPurifier } = ctx.household;
+  const factor = hasPurifier
     ? MICROENVIRONMENT_FACTOR.indoorsPurifier
     : MICROENVIRONMENT_FACTOR.indoorsClosed;
-  const indoorDose = inhaledDose(morningPm25, 'moderate', WORKOUT_HOURS, indoorFactor);
+  const outdoors = inhaledDose(pm25, 'moderate', WORKOUT_HOURS);
+  const indoors = inhaledDose(pm25, 'moderate', WORKOUT_HOURS, factor);
   return routine({
     id: 'routine-exercise-indoors',
     title: 'Work out indoors today',
@@ -100,12 +101,30 @@ export const exerciseRule: Rule = (ctx) => {
     timeLabel: ctx.hour(ctx.morning.time),
     impact: {
       kind: 'exposure',
-      headline: `${formatPercent(percentReduction(outdoorDose, indoorDose))} less PM2.5 inhaled on the workout`,
-      basis: `${formatAmount(outdoorDose)} µg outdoors against about ${formatAmount(indoorDose)} µg indoors ${ctx.household.hasPurifier ? 'with the purifier on' : 'with windows shut'}.`,
-      avoidedUg: outdoorDose - indoorDose,
+      headline: `${formatPercent(percentReduction(outdoors, indoors))} less PM2.5 inhaled on the workout`,
+      basis: `${formatAmount(outdoors)} µg outdoors against about ${formatAmount(indoors)} µg indoors ${hasPurifier ? 'with the purifier on' : 'with windows shut'}.`,
+      avoidedUg: outdoors - indoors,
     },
     priority: 80,
   });
+}
+
+/**
+ * Outdoor exercise, by how bad the air is: keep it when the air is fine; move it to a
+ * clearly cleaner window; otherwise make it easier; indoors when the air is too dirty
+ * (or merely unhealthy for a household with sensitive members).
+ */
+export const exerciseRule: Rule = (ctx) => {
+  if (!ctx.household.outdoorExercise) return null;
+  if (ctx.level <= 1) return exerciseOk(ctx);
+  const tooDirty = ctx.level >= 4 || (ctx.level === 3 && ctx.sensitive);
+  if (tooDirty) return exerciseIndoors(ctx);
+  const morningPm25 = ctx.morning.pm25 ?? ctx.pm25Now;
+  const { cleanest, cleanestPm25 } = ctx;
+  if (cleanest && cleanestPm25 !== null && cleanestPm25 < morningPm25 * WORTH_MOVING) {
+    return exerciseMoved(ctx, cleanest, cleanestPm25);
+  }
+  return exerciseEased(ctx);
 };
 
 /** Keeps children's walk to school away from the traffic plume. */

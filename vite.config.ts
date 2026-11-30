@@ -61,8 +61,12 @@ export default defineConfig(({ mode }) => ({
     environment: 'node',
     coverage: {
       provider: 'v8',
-      include: ['src/domain/**', 'src/services/**', 'server/**', 'shared/**'],
+      include: ['src/**', 'server/**', 'shared/**', 'api/**'],
+      // The entry point only imports styles and calls startApp(), which the app test covers.
+      exclude: ['src/main.ts'],
       reporter: ['text', 'html'],
+      // CI fails if coverage drops below these floors.
+      thresholds: { statements: 85, branches: 75, functions: 85, lines: 87 },
     },
   },
 }));

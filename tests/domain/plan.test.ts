@@ -96,6 +96,45 @@ describe('buildPlan', () => {
     expect(ids(clean)).toContain('routine-exercise-ok');
   });
 
+  describe('on middling days', () => {
+    const adultsOnly = household({
+      outdoorExercise: true,
+      children: 0,
+      elderly: 0,
+      conditions: [],
+    });
+    const exercise = (insights: Insights, who = adultsOnly) =>
+      allActions(buildPlan(insights, who, place)).find((a) => a.id.startsWith('routine-exercise'));
+
+    it('moves the workout to a clearly cleaner afternoon', () => {
+      const action = exercise(insightsFor(95, 30));
+      expect(action?.id).toBe('routine-exercise-move');
+      expect(action?.title).toMatch(/^Move your workout from .+ to .+/);
+      expect(action?.impact.avoidedUg).toBeGreaterThan(0);
+    });
+
+    it('makes it easier when no hour is much cleaner', () => {
+      const action = exercise(insightsFor(75));
+      expect(action?.id).toBe('routine-exercise-ease');
+      expect(action?.impact.headline).toMatch(/less PM2\.5 inhaled/);
+    });
+
+    it('takes it indoors sooner for a household with someone sensitive', () => {
+      const poor = insightsFor(110);
+      expect(poor.reading.category.level).toBe(3);
+      expect(exercise(poor)?.id).not.toBe('routine-exercise-indoors');
+      expect(exercise(poor, { ...adultsOnly, conditions: ['asthma'] })?.id).toBe(
+        'routine-exercise-indoors',
+      );
+    });
+
+    it('leaves exercise out for households that do not exercise outdoors', () => {
+      expect(
+        exercise(insightsFor(95, 30), { ...adultsOnly, outdoorExercise: false }),
+      ).toBeUndefined();
+    });
+  });
+
   it('suggests a purifier build only to households without one', () => {
     const ids = (hasPurifier: boolean) =>
       buildPlan(smoggy, household({ hasPurifier }), place).indoor.map((a) => a.id);

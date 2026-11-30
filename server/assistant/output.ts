@@ -1,19 +1,16 @@
 import { ASSISTANT_LIMITS, type AssistantBriefing } from '../../shared/assistant.js';
+import { cleanText, clipText } from '../../shared/text.js';
 
 /**
  * The model's output is untrusted too. These functions keep only well-formed,
  * length-limited plain text and drop anything that refers to unknown actions.
  */
 
-function cleanText(value: unknown, max: number): string | null {
+/** Plain text only: markdown markers are dropped, then the text is cleaned and capped. */
+function plainText(value: unknown, max: number): string | null {
   if (typeof value !== 'string') return null;
-  const cleaned = value
-    .replace(/[\p{Cc}\p{Cf}]/gu, ' ')
-    .replace(/[*_#`>]+/g, '')
-    .replace(/\s+/g, ' ')
-    .trim();
-  if (!cleaned) return null;
-  return cleaned.length <= max ? cleaned : `${cleaned.slice(0, max - 1).trimEnd()}…`;
+  const cleaned = cleanText(value.replace(/[*_#`>]+/g, ''));
+  return cleaned ? clipText(cleaned, max) : null;
 }
 
 export function parseBriefing(
@@ -22,8 +19,8 @@ export function parseBriefing(
 ): AssistantBriefing | null {
   if (typeof raw !== 'object' || raw === null) return null;
   const record = raw as Record<string, unknown>;
-  const headline = cleanText(record.headline, ASSISTANT_LIMITS.maxHeadlineChars);
-  const summary = cleanText(record.summary, ASSISTANT_LIMITS.maxSummaryChars);
+  const headline = plainText(record.headline, ASSISTANT_LIMITS.maxHeadlineChars);
+  const summary = plainText(record.summary, ASSISTANT_LIMITS.maxSummaryChars);
   if (!headline || !summary) return null;
 
   const priorityIds = Array.isArray(record.priorityIds)
@@ -41,8 +38,8 @@ export function parseBriefing(
         .flatMap((tip: unknown) => {
           if (typeof tip !== 'object' || tip === null) return [];
           const { title, detail } = tip as Record<string, unknown>;
-          const cleanTitle = cleanText(title, ASSISTANT_LIMITS.maxTipTitleChars);
-          const cleanDetail = cleanText(detail, ASSISTANT_LIMITS.maxTipDetailChars);
+          const cleanTitle = plainText(title, ASSISTANT_LIMITS.maxTipTitleChars);
+          const cleanDetail = plainText(detail, ASSISTANT_LIMITS.maxTipDetailChars);
           return cleanTitle && cleanDetail ? [{ title: cleanTitle, detail: cleanDetail }] : [];
         })
         .slice(0, ASSISTANT_LIMITS.maxExtraTips)
@@ -53,5 +50,5 @@ export function parseBriefing(
 
 export function parseAnswer(raw: unknown): string | null {
   if (typeof raw !== 'object' || raw === null) return null;
-  return cleanText((raw as Record<string, unknown>).answer, ASSISTANT_LIMITS.maxAnswerChars);
+  return plainText((raw as Record<string, unknown>).answer, ASSISTANT_LIMITS.maxAnswerChars);
 }

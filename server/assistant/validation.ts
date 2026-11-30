@@ -18,6 +18,7 @@ import {
   isOneOf,
   type Household,
 } from '../../shared/household.js';
+import { cleanText } from '../../shared/text.js';
 
 export type Validation<T> = { ok: true; value: T } | { ok: false; error: string };
 
@@ -35,10 +36,7 @@ function object(value: unknown, field: string): Json {
 /** Strips control characters (which could smuggle formatting into the prompt) and limits length. */
 function text(value: unknown, field: string, max: number, { optional = false } = {}): string {
   if (typeof value !== 'string') throw new InvalidField(`${field} must be text`);
-  const cleaned = value
-    .replace(/[\p{Cc}\p{Cf}]/gu, ' ')
-    .replace(/\s+/g, ' ')
-    .trim();
+  const cleaned = cleanText(value);
   if (!optional && cleaned.length === 0) throw new InvalidField(`${field} must not be empty`);
   if (cleaned.length > max) throw new InvalidField(`${field} must be at most ${max} characters`);
   return cleaned;

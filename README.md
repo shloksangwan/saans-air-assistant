@@ -32,7 +32,7 @@ How Saans answers each part of the brief:
 
 1. **Read the air.** Search any city, use your location, or click the map. The headline AQI uses official 24-hour averaging on India's NAQI or the US EPA scale, with the dominant pollutant, its multiple of the WHO guideline and a cigarette equivalent.
 2. **Get a plan for your household.** _Start with these_ gives the three steps that matter most. _Your day_ is a timeline built from the forecast. _Cleaner air indoors_ and _Lower-emission choices_ follow, each with a quantified impact.
-3. **Plan around the forecast.** An hourly chart covers two days back and four ahead, with the cleanest and worst windows marked. It works with the keyboard and has a table alternative.
+3. **Plan around the forecast.** An hourly chart covers two days back and four ahead, with the cleanest and worst windows marked. A slider steps through it hour by hour, by keyboard or touch, and a table gives each day's range.
 4. **Understand the numbers.** You get every pollutant with sources and WHO multiples, health guidance for everyone and for sensitive groups, and the AQI bands explained.
 5. **Breathe the difference.** Put your city beside another, live. Each side gets its own sky, and you see what a child breathes in a day and in a single breath. "Take a breath in both" draws the particles in.
 6. **Ask Saans.** Ask anything about your day, home or health; answers come from today's data.
@@ -145,7 +145,7 @@ All impact figures are estimates for comparing choices, not measurements. Each c
 
 **Testing**
 
-- 156 Vitest tests across 7 suites.
+- 266 Vitest tests across 19 suites.
   - AQI breakpoints on both scales, including unit conversions, truncation, caps and band coverage.
   - Averaging rules and forecast windows (including gaps and eligibility), trend, day ranges and stagnant air.
   - The exposure and emissions models, and plan building (ids, limits, ordering, non-negative impact, personalisation).
@@ -153,13 +153,17 @@ All impact figures are estimates for comparing choices, not measurements. Each c
   - Palette contrast at every pollution level.
   - Parsing real Open-Meteo responses saved as fixtures, the cache and HTTP errors.
   - Server validation, prompt shape, output sanitising, rate limiting, caching, the key-in-header rule and CSP sync.
-- `pnpm coverage` produces a coverage report. CI runs typecheck, lint, tests, build and audit on every push.
+  - The Node adapter: content-type and size limits, malformed JSON, pre-parsed bodies, client ids and the generic 500.
+  - App state: the store, saved settings (including corrupted storage), stale responses, declined geolocation, the debounced briefing and answers with and without the model.
+  - UI components in a simulated DOM (happy-dom): the place-search combobox by keyboard, the forecast slider, the plan, and model text that stays text, never markup.
+  - An end-to-end test that mounts the real `index.html`, loads two cities and drives the household form, comparison, questions, copy and geolocation.
+- `pnpm coverage` enforces floors of 85% statements, 75% branches, 85% functions and 87% lines across all source (currently about 88, 80, 91 and 91). CI runs typecheck, lint, a formatting check, tests with coverage, build and audit on every push.
 
 **Accessibility**
 
 - Semantic landmarks and heading order, a skip link, labelled controls and fieldsets.
 - A WAI-ARIA combobox for place search (arrow keys, Enter, Escape).
-- The forecast chart is keyboard-operable (arrows, Shift for a day, Home and End), has a live readout and a data table. Live regions announce new readings and answers.
+- The forecast chart is a described image with a text summary. A native, labelled range input explores it hour by hour, and its `aria-valuetext` reads each hour in words (for example "Monday 3 pm: 212, poor (forecast)"). A data table gives the daily ranges. Live regions announce new readings and answers.
 - Text contrast is tested at WCAG AA or better for every atmosphere palette, including text drawn on the sky. Colour is never the only signal: every band is named.
 - `prefers-reduced-motion` stops all animation and transitions; `forced-colors` drops the decorative sky. Buttons and fields are at least 44 px tall. The layout is responsive down to small phones, with the plan before the form.
 
@@ -182,7 +186,7 @@ pnpm dev
 The dev server serves `/api/assistant` from the same handler as production. Other scripts:
 
 ```bash
-pnpm check   # typecheck, lint, test and build
+pnpm check   # typecheck, lint, format check, tests with coverage gates, build
 ```
 
 ```bash
@@ -205,10 +209,10 @@ shared/                   browser–server contract and household schema
 src/
   domain/                 pure logic: AQI scales, insights, exposure, emissions, rules, atmosphere
   services/               Open-Meteo, geocoding, assistant client, cache, storage, geolocation
-  ui/                     DOM helpers, atmosphere (sky, particles, skyline), components
-  app/                    controller and observable store
+  ui/                     DOM helpers, atmosphere (sky, particles, skyline), components, chart model
+  app/                    state, actions, derived state, assistant scheduling, view wiring, store
   styles/                 tokens, base, layout, components
-tests/                    unit tests and real API fixtures
+tests/                    unit, component and end-to-end tests, real API fixtures
 ```
 
 ## Limitations and next steps

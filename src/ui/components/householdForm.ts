@@ -133,18 +133,94 @@ function readForm(form: HTMLFormElement): Household {
   });
 }
 
-/** The household profile. Changes apply instantly; nothing leaves the device except as plan context. */
-export function createHouseholdForm(
-  initial: Household,
-  onChange: (household: Household) => void,
-): HTMLFormElement {
-  const emit = () => {
-    const household = readForm(form);
-    distance.disabled = household.commute === 'work_from_home';
-    onChange(household);
-  };
+/** A pill-shaped checkbox or radio button; the native input stays keyboard-operable. */
+function chip(
+  type: 'checkbox' | 'radio',
+  name: string,
+  value: string,
+  label: string,
+  checked: boolean,
+) {
+  return el(
+    'label',
+    { className: 'chip' },
+    el('input', { attrs: { type, name, value, checked } }),
+    el('span', { text: label }),
+  );
+}
 
-  const distance = el('input', {
+function fieldset(legend: string, className: string, ...children: HTMLElement[]): HTMLElement {
+  return el(
+    'fieldset',
+    { className: `household__group ${className}`.trim() },
+    el('legend', { text: legend }),
+    ...children,
+  );
+}
+
+function peopleFields(initial: Household, onStep: () => void): HTMLElement {
+  return fieldset(
+    'Who lives here',
+    'household__people',
+    ...COUNTERS.map(({ key, label, hint }) => stepper(key, label, hint, initial[key], onStep)),
+  );
+}
+
+function healthFields(initial: Household): HTMLElement {
+  return fieldset(
+    'Health conditions at home',
+    '',
+    el(
+      'div',
+      { className: 'chips' },
+      ...HEALTH_CONDITIONS.map((condition) =>
+        chip(
+          'checkbox',
+          'conditions',
+          condition,
+          CONDITION_LABELS[condition],
+          initial.conditions.includes(condition),
+        ),
+      ),
+    ),
+  );
+}
+
+function commuteFields(initial: Household, distance: HTMLInputElement): HTMLElement {
+  return fieldset(
+    'Daily commute',
+    'household__commute',
+    select('commute', 'Usually travel', COMMUTE_MODES, COMMUTE_LABELS, initial.commute),
+    el(
+      'div',
+      { className: 'field' },
+      el('label', { text: 'Kilometres each way', attrs: { for: 'household-commuteKm' } }),
+      distance,
+    ),
+  );
+}
+
+function homeFields(initial: Household): HTMLElement {
+  return fieldset(
+    'Home',
+    '',
+    el(
+      'div',
+      { className: 'chips' },
+      ...HOME_TYPES.map((home) =>
+        chip('radio', 'home', home, HOME_LABELS[home], initial.home === home),
+      ),
+    ),
+    select('cooking', 'Cooking fuel', COOKING_FUELS, COOKING_LABELS, initial.cooking),
+    select('heating', 'Winter heating', HEATING_TYPES, HEATING_LABELS, initial.heating),
+    toggle('nearBusyRoad', 'We live near a busy road', initial.nearBusyRoad),
+    toggle('hasPurifier', 'We have an air purifier', initial.hasPurifier),
+    toggle('outdoorExercise', 'Someone walks or exercises outdoors', initial.outdoorExercise),
+  );
+}
+
+function distanceInput(initial: Household): HTMLInputElement {
+  return el('input', {
     attrs: {
       id: 'household-commuteKm',
       name: 'commuteKm',
@@ -157,17 +233,25 @@ export function createHouseholdForm(
       disabled: initial.commute === 'work_from_home',
     },
   });
+}
 
+/** The household profile. Changes apply instantly; nothing leaves the device except as plan context. */
+export function createHouseholdForm(
+  initial: Household,
+  onChange: (household: Household) => void,
+): HTMLFormElement {
+  const distance = distanceInput(initial);
+  const emit = () => {
+    const household = readForm(form);
+    distance.disabled = household.commute === 'work_from_home';
+    onChange(household);
+  };
   const form = el(
     'form',
     {
       className: 'household',
       attrs: { 'aria-labelledby': 'household-title', novalidate: true },
-      on: {
-        input: emit,
-        change: emit,
-        submit: (event) => event.preventDefault(),
-      },
+      on: { input: emit, change: emit, submit: (event) => event.preventDefault() },
     },
     el('h3', {
       className: 'household__title',
@@ -175,72 +259,10 @@ export function createHouseholdForm(
       attrs: { id: 'household-title' },
     }),
     el('p', { className: 'household__note', text: 'Saved on this device only.' }),
-    el(
-      'fieldset',
-      { className: 'household__group household__people' },
-      el('legend', { text: 'Who lives here' }),
-      ...COUNTERS.map(({ key, label, hint }) => stepper(key, label, hint, initial[key], emit)),
-    ),
-    el(
-      'fieldset',
-      { className: 'household__group' },
-      el('legend', { text: 'Health conditions at home' }),
-      el(
-        'div',
-        { className: 'chips' },
-        ...HEALTH_CONDITIONS.map((condition) =>
-          el(
-            'label',
-            { className: 'chip' },
-            el('input', {
-              attrs: {
-                type: 'checkbox',
-                name: 'conditions',
-                value: condition,
-                checked: initial.conditions.includes(condition),
-              },
-            }),
-            el('span', { text: CONDITION_LABELS[condition] }),
-          ),
-        ),
-      ),
-    ),
-    el(
-      'fieldset',
-      { className: 'household__group household__commute' },
-      el('legend', { text: 'Daily commute' }),
-      select('commute', 'Usually travel', COMMUTE_MODES, COMMUTE_LABELS, initial.commute),
-      el(
-        'div',
-        { className: 'field' },
-        el('label', { text: 'Kilometres each way', attrs: { for: 'household-commuteKm' } }),
-        distance,
-      ),
-    ),
-    el(
-      'fieldset',
-      { className: 'household__group' },
-      el('legend', { text: 'Home' }),
-      el(
-        'div',
-        { className: 'chips' },
-        ...HOME_TYPES.map((home) =>
-          el(
-            'label',
-            { className: 'chip' },
-            el('input', {
-              attrs: { type: 'radio', name: 'home', value: home, checked: initial.home === home },
-            }),
-            el('span', { text: HOME_LABELS[home] }),
-          ),
-        ),
-      ),
-      select('cooking', 'Cooking fuel', COOKING_FUELS, COOKING_LABELS, initial.cooking),
-      select('heating', 'Winter heating', HEATING_TYPES, HEATING_LABELS, initial.heating),
-      toggle('nearBusyRoad', 'We live near a busy road', initial.nearBusyRoad),
-      toggle('hasPurifier', 'We have an air purifier', initial.hasPurifier),
-      toggle('outdoorExercise', 'Someone walks or exercises outdoors', initial.outdoorExercise),
-    ),
+    peopleFields(initial, emit),
+    healthFields(initial),
+    commuteFields(initial, distance),
+    homeFields(initial),
   );
   return form;
 }

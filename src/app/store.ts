@@ -2,7 +2,8 @@ type Listener<T> = (state: T) => void;
 
 /**
  * A minimal observable store. Views subscribe to a slice of state and re-render only
- * when one of the selected values changes (compared by reference).
+ * when one of the selected values changes (compared by reference), so unrelated updates
+ * cost nothing.
  */
 export class Store<T extends object> {
   private readonly listeners = new Set<Listener<T>>();
@@ -13,13 +14,17 @@ export class Store<T extends object> {
     return this.state;
   }
 
+  /** Shallow-merges a patch (or the patch a function returns) and notifies subscribers. */
   update(patch: Partial<T> | ((state: T) => Partial<T>)): void {
     const changes = typeof patch === 'function' ? patch(this.state) : patch;
     this.state = { ...this.state, ...changes };
     for (const listener of this.listeners) listener(this.state);
   }
 
-  /** Calls `render` now and whenever any value returned by `select` changes. */
+  /**
+   * Calls `render` now and whenever any value returned by `select` changes.
+   * Returns a function that unsubscribes.
+   */
   select<const S extends readonly unknown[]>(
     select: (state: T) => S,
     render: (...values: S) => void,
@@ -34,6 +39,8 @@ export class Store<T extends object> {
     };
     this.listeners.add(listener);
     listener(this.state);
-    return () => this.listeners.delete(listener);
+    return () => {
+      this.listeners.delete(listener);
+    };
   }
 }

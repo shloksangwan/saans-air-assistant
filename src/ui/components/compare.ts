@@ -2,6 +2,7 @@ import { atmosphereFor } from '../../domain/atmosphere.js';
 import { DAILY_AIR_M3, pm25PerBreath } from '../../domain/exposure.js';
 import { formatAmount } from '../../domain/format.js';
 import type { Insights } from '../../domain/insights.js';
+import { COMPARE_PRESETS } from '../../domain/places.js';
 import type { Place } from '../../domain/types.js';
 import { applyAtmosphere } from '../atmosphere/applyAtmosphere.js';
 import { ParticleField } from '../atmosphere/particles.js';
@@ -14,61 +15,6 @@ export interface CompareSide {
   status: LoadStatus;
   error: string | null;
 }
-
-/** A hill town that usually breathes easier than the plains: the default comparison. */
-export const DEFAULT_COMPARE_PLACE: Place = {
-  name: 'Shimla',
-  country: 'India',
-  countryCode: 'IN',
-  latitude: 31.1048,
-  longitude: 77.1734,
-  source: 'preset',
-};
-
-/** Cities people often compare against; picking one fetches its live data. */
-export const COMPARE_PRESETS: readonly Place[] = [
-  DEFAULT_COMPARE_PLACE,
-  {
-    name: 'Bengaluru',
-    country: 'India',
-    countryCode: 'IN',
-    latitude: 12.9716,
-    longitude: 77.5946,
-    source: 'preset',
-  },
-  {
-    name: 'Mumbai',
-    country: 'India',
-    countryCode: 'IN',
-    latitude: 19.076,
-    longitude: 72.8777,
-    source: 'preset',
-  },
-  {
-    name: 'Kolkata',
-    country: 'India',
-    countryCode: 'IN',
-    latitude: 22.5726,
-    longitude: 88.3639,
-    source: 'preset',
-  },
-  {
-    name: 'London',
-    country: 'United Kingdom',
-    countryCode: 'GB',
-    latitude: 51.5072,
-    longitude: -0.1276,
-    source: 'preset',
-  },
-  {
-    name: 'Zurich',
-    country: 'Switzerland',
-    countryCode: 'CH',
-    latitude: 47.3769,
-    longitude: 8.5417,
-    source: 'preset',
-  },
-];
 
 const BREATH_MS = 4_000;
 

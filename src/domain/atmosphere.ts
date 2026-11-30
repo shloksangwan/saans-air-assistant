@@ -1,4 +1,5 @@
 import type { SeverityLevel } from './aqi/scales.js';
+import { clamp, roundTo } from './math.js';
 
 /**
  * "Make the air visible": one severity value drives the whole look of the page.
@@ -134,8 +135,8 @@ export interface AtmosphereState {
   numeralWidth: number;
 }
 
-const clamp = (value: number, min = 0, max = 1) => Math.min(max, Math.max(min, value));
-const round = (value: number, digits = 3) => Math.round(value * 10 ** digits) / 10 ** digits;
+/** Visual parameters need no more precision than this. */
+const round = (value: number) => roundTo(value, 3);
 
 export function atmosphereFor(level: SeverityLevel, severity: number): AtmosphereState {
   const s = clamp(severity);

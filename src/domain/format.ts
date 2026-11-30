@@ -1,4 +1,5 @@
 import type { TimeWindow } from './forecast.js';
+import type { Coordinates } from './types.js';
 
 const formatterCache = new Map<string, Intl.DateTimeFormat>();
 
@@ -61,6 +62,13 @@ export function formatAmount(value: number): string {
 
 export function formatPercent(value: number): string {
   return `${Math.round(value)}%`;
+}
+
+/** "28.61°N, 77.21°E" */
+export function formatCoordinates({ latitude, longitude }: Coordinates): string {
+  const lat = `${Math.abs(latitude).toFixed(2)}°${latitude >= 0 ? 'N' : 'S'}`;
+  const lon = `${Math.abs(longitude).toFixed(2)}°${longitude >= 0 ? 'E' : 'W'}`;
+  return `${lat}, ${lon}`;
 }
 
 /** "just now", "6 min ago", "2 h ago" */

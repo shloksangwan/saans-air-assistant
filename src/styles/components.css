@@ -760,6 +760,23 @@
   stroke-width: 2;
 }
 
+.chart__explore {
+  display: grid;
+  gap: var(--space-1);
+  margin-top: var(--space-4);
+  max-width: 640px;
+  font-size: var(--step--1);
+  font-weight: 560;
+}
+
+.chart__slider {
+  width: 100%;
+  min-height: 44px;
+  margin: 0;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
 .chart__readout {
   margin-top: var(--space-3);
   font-weight: 600;

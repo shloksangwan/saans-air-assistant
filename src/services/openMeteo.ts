@@ -79,11 +79,20 @@ function asObject(value: unknown, what: string): Json {
   return value as Json;
 }
 
-function numberArray(value: unknown, length: number): (number | null)[] {
+/**
+ * Reads a numeric series aligned to `length` hours. Anything that is not a finite number
+ * (or is negative, unless `allowNegative`) becomes a gap, never a made-up zero.
+ */
+function numberArray(
+  value: unknown,
+  length: number,
+  { allowNegative = false } = {},
+): (number | null)[] {
   if (!Array.isArray(value)) return Array.from({ length }, () => null);
   return Array.from({ length }, (_, i) => {
     const item: unknown = value[i];
-    return typeof item === 'number' && Number.isFinite(item) && item >= 0 ? item : null;
+    const valid = typeof item === 'number' && Number.isFinite(item) && (allowNegative || item >= 0);
+    return valid ? item : null;
   });
 }
 
@@ -137,21 +146,13 @@ export function parseWeather(json: unknown): WeatherSeries | null {
     const time = timeArray(hourly.time, 'weather');
     return {
       time,
-      temperatureC: numberArrayAllowingNegative(hourly.temperature_2m, time.length),
+      temperatureC: numberArray(hourly.temperature_2m, time.length, { allowNegative: true }),
       windKmh: numberArray(hourly.wind_speed_10m, time.length),
       boundaryLayerM: numberArray(hourly.boundary_layer_height, time.length),
     };
   } catch {
     return null;
   }
-}
-
-function numberArrayAllowingNegative(value: unknown, length: number): (number | null)[] {
-  if (!Array.isArray(value)) return Array.from({ length }, () => null);
-  return Array.from({ length }, (_, i) => {
-    const item: unknown = value[i];
-    return typeof item === 'number' && Number.isFinite(item) ? item : null;
-  });
 }
 
 const TEN_MINUTES = 10 * 60 * 1000;

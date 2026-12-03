@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { ACTION_ID_PATTERN } from '../../shared/assistant.js';
 import { buildCommunityAdvisory } from '../../src/domain/advisory.js';
+import { HEALTH_GUIDANCE } from '../../src/domain/aqi/health.js';
 import { answerLocally } from '../../src/domain/assistant/localAnswer.js';
 import {
   prioritizedActions,
@@ -215,5 +216,40 @@ describe('community advisory', () => {
     expect(text).toContain(`AQI ${smoggy.reading.aqi}`);
     expect(text).toContain('Cleanest time today');
     expect(text).toContain('No burning');
+  });
+
+  it('asks smoggy neighbourhoods to protect children, elders and bedrooms', () => {
+    const text = buildCommunityAdvisory(smoggy, 'Delhi');
+    expect(text).toContain('Breathing it all day is like smoking');
+    expect(text).toMatch(/Keep children’s outdoor play to .+, or indoors\./);
+    expect(text).toContain('Elders: skip the dawn walk');
+    expect(text).toContain('Share rides');
+    expect(text).toContain('Shut windows in the evening');
+    expect(text).not.toContain(HEALTH_GUIDANCE[0].everyone);
+  });
+
+  it('keeps clean-air advice light: no cigarettes, no smog asks, the everyday guidance', () => {
+    const text = buildCommunityAdvisory(clean, 'Delhi');
+    expect(clean.reading.category.level).toBeLessThanOrEqual(1);
+    expect(text).not.toContain('cigarettes');
+    expect(text).not.toContain('children');
+    expect(text).not.toContain('Elders');
+    expect(text).not.toContain('Shut windows');
+    expect(text).toContain('No burning');
+    expect(text).toContain(HEALTH_GUIDANCE[clean.reading.category.level].everyone);
+  });
+
+  it('falls back to a generic children’s ask when there is no cleanest window', () => {
+    const text = buildCommunityAdvisory({ ...smoggy, cleanest: null }, 'Delhi');
+    expect(text).not.toContain('Cleanest time today');
+    expect(text).toContain('Keep children’s outdoor play short, or indoors.');
+  });
+
+  it('is plain text with one bullet per ask and a data credit at the end', () => {
+    const lines = buildCommunityAdvisory(smoggy, 'Delhi').split('\n');
+    expect(lines[0]).toMatch(/^Air update for Delhi, /);
+    expect(lines.at(-1)).toBe('Data: Open-Meteo / Copernicus CAMS, via Saans.');
+    const bullets = lines.filter((line) => line.startsWith('• '));
+    expect(bullets).toHaveLength(5);
   });
 });
